@@ -57,8 +57,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sub);outline-of
 .namew{position:relative}
 .namew input.name{padding-right:48px;transition:border-color .25s,box-shadow .25s}
 .namew input.name.okk{border-color:var(--ok);box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 18%,transparent)}
-.tick{position:absolute;right:14px;top:50%;transform:translateY(-50%) scale(0);color:var(--ok);font:800 20px Rubik;transition:transform .3s cubic-bezier(.2,1.8,.4,1);pointer-events:none}
-.tick.on{transform:translateY(-50%) scale(1)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:center}
 .hero svg{width:100%;height:auto}
@@ -271,16 +269,16 @@ function intro(){
     <p class="hint">Source: Enzymes - Categories and Properties, KAU 2026</p>
     <div class="chips"><span class="chip">40 marks</span><span class="chip">30 multiple choice</span><span class="chip">10 word crossword</span><span class="chip">No timer</span></div>
     <form id="f" novalidate><label class="f" for="nm">Your name</label>
-    <div class="namew"><input class="name" id="nm" autocomplete="name" maxlength="60"><span class="tick" id="tk" aria-hidden="true">✓</span></div>
+    <div class="namew"><input class="name" id="nm" autocomplete="name" maxlength="60"></div>
     <div class="err" id="er"></div>
     <button class="btn" style="width:100%">Let's start</button></form>
     <p class="credit">Made by <b>Reyouf</b> · Biochemistry</p>
     </div>${ENZ}</div></section>`;
   requestAnimationFrame(()=>{const c=app.querySelector('.card');if(c&&c.getBoundingClientRect().height>innerHeight-8)document.body.classList.remove('fit')});
-  const nm=$('#nm'),tk=$('#tk');const chk=()=>{const ok=nm.value.trim().length>=3;nm.classList.toggle('okk',ok);tk.classList.toggle('on',ok)};
+  const nm=$('#nm');const chk=()=>{nm.classList.toggle('okk',nm.value.trim().length>0)};
   nm.value=S.name||'';chk();nm.oninput=()=>{$('#er').textContent='';chk()};
   $('#f').onsubmit=e=>{e.preventDefault();const v=nm.value.trim().replace(/\s+/g,' ');
-    if(v.length<3){nm.focus();return}
+    if(!v){nm.focus();return}
     S={phase:'quiz',name:v,steps:[...shuf(MCQ).map(q=>({t:'mcq',id:q.id,o:shuf([0,1,2,3])})),{t:'cw'}],i:0,ans:{cw:{}},result:null};save();slideDir=1;lastQ=0;render()};
 }
 
