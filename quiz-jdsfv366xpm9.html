@@ -126,6 +126,20 @@ input.name:focus{border-color:var(--pri);outline:none}
 .bar i span{display:block;height:100%;background:var(--pri);border-radius:9px}
 .note{font-size:14px;color:var(--mute);margin-top:12px}.note.ok{color:var(--ok)}.note.bad{color:var(--bad)}
 @media(max-width:600px){.res{grid-template-columns:1fr;justify-items:center;text-align:center}.bars{width:100%;text-align:left}}
+.card.ra{max-width:460px;margin:0 auto;text-align:center;padding:28px 22px 24px}
+.ra .ring{width:190px;height:190px;filter:drop-shadow(0 0 22px color-mix(in srgb,var(--pri) 28%,transparent))}
+.ra.low .ring{filter:drop-shadow(0 0 22px color-mix(in srgb,var(--bad) 22%,transparent))}
+.ra h2{font:800 clamp(24px,6.5vw,30px)/1.2 Rubik;margin-top:14px;overflow-wrap:anywhere}
+.ra .dt{font-size:13px;color:var(--mute);margin-top:2px}
+.ra .rm{color:var(--pri);font-weight:600;margin-top:8px;min-height:1.5em}.ra.low .rm{color:var(--bad)}.ra .rm:empty{display:none}
+.ra .chips{display:flex;gap:10px;margin:18px 0 6px}
+.ra .chip{flex:1;border-radius:14px;padding:10px 8px;font-size:13px;font-weight:600}
+.ra .chip b{display:block;font:800 22px/1.2 Rubik}
+.ra .chip.ok{background:var(--ok2);color:var(--ok)}.ra .chip.no{background:var(--bad2);color:var(--bad)}
+.ra .bars{text-align:left;margin:16px 0 22px;gap:14px}
+.ra .bar i span{width:0;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.ra .acts{display:grid;gap:10px}.ra .acts .btn{width:100%;justify-content:center}
+.ra .note{text-align:left}
 .rv{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:10px;border-left:6px solid var(--ok)}
 .rv.x{border-left-color:var(--bad)}
 .rv .q{font-size:17px;margin:4px 0 10px}
@@ -418,11 +432,15 @@ function done(){
   const R=S.result;
   const st=(saveState==='saving'||S.saved||saveState==='ok')?'':'<p class="note bad">Your result has not reached your teacher yet. Check your internet connection and tap “Try again”.</p><button class="btn g" id="rt" style="margin-top:8px">Try again</button>';
   const nb=40-R.score;
-  app.innerHTML=`<section class="card"><div class="res">${ring(R.score)}<div>
-  <h2 style="font-size:clamp(26px,4vw,34px)" id="rn"></h2><p style="margin:6px 0 14px;color:var(--mute);min-height:1.6em" id="rm">${msg(R.score)}</p>
-  <div class="bars"><div class="bar"><span>Multiple choice</span><b>${R.secs.mcq} / 30</b><i><span style="width:${R.secs.mcq/30*100}%"></span></i></div>
-  <div class="bar"><span>Crossword</span><b>${R.secs.cw} / 10</b><i><span style="width:${R.secs.cw/10*100}%"></span></i></div></div></div></div>
-  ${st}<div class="row" style="margin-top:16px"><button class="btn" id="sh">${S.showRev?'Hide my answers':'Show my answers'}</button><button class="btn g" id="nw">Retake the quiz</button></div></section><div id="rev"></div>`;
+  const wr=40-R.score,dt=new Date(R.at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+  app.innerHTML=`<section class="card ra${R.score<20?' low':''}">${ring(R.score)}
+  <h2 id="rn"></h2><div class="dt">${dt}</div><p class="rm" id="rm">${msg(R.score)}</p>
+  <div class="chips"><div class="chip ok"><b>${R.score}</b>Correct</div><div class="chip no"><b>${wr}</b>Wrong</div></div>
+  <div class="bars"><div class="bar"><span>Multiple choice</span><b>${R.secs.mcq} / 30</b><i><span data-w="${R.secs.mcq/30*100}"></span></i></div>
+  <div class="bar"><span>Crossword</span><b>${R.secs.cw} / 10</b><i><span data-w="${R.secs.cw/10*100}"></span></i></div></div>
+  ${st}<div class="acts"><button class="btn" id="sh">${S.showRev?'Hide my answers':'Show my answers'}</button><button class="btn g" id="nw">Retake the quiz</button></div></section><div id="rev"></div>`;
+  const fill=()=>app.querySelectorAll('.ra .bar i span').forEach(x=>x.style.width=x.dataset.w+'%');
+  if(RM)fill();else requestAnimationFrame(()=>requestAnimationFrame(fill));
   $('#rn').textContent=R.name;
   if(counted!==R.at){counted=R.at;cntT0=Math.max(performance.now(),curtainUntil)}
   if(!RM&&performance.now()-cntT0<1300)countUp(R.score);
