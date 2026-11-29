@@ -379,7 +379,7 @@ function ring(score){const r=70,c=2*Math.PI*r,f=score/TOTAL;
   <circle id="rgc" cx="85" cy="85" r="${r}" fill="none" stroke="${f>=.5?'var(--pri)':'var(--bad)'}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-f)}" transform="rotate(-90 85 85)"/>
   <text id="rgt" x="85" y="92" text-anchor="middle" font-family="Rubik" font-weight="800" font-size="42" fill="var(--ink)">${score}</text>
   <text x="85" y="118" text-anchor="middle" font-family="Rubik" font-size="14" fill="var(--mute)">out of 40</text></svg>`}
-const msg=s=>s>=36?'Excellent work':s>=30?'Well done':s>=20?'Not bad, check what you missed':'Go over the lecture again and have another try';
+const msg=s=>s>=36?'Excellent work':s>=30?'Well done':s>=20?'Not bad, check what you missed':'';
 
 let counted=null,cntT0=0,cntRaf=0;
 function countUp(score){
