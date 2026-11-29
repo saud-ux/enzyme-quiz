@@ -2,6 +2,7 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
+<meta name="theme-color" content="#04261c">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Enzyme Quiz</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
@@ -46,6 +47,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sub);outline-of
 .roll{display:inline-block;position:relative;overflow:hidden;height:1.3em;min-width:1.4em;vertical-align:bottom;text-align:center}
 .roll span{position:absolute;inset:0;transition:transform .38s cubic-bezier(.2,.8,.2,1)}
 .curt{position:fixed;inset:0;z-index:20;background:var(--pri);color:var(--onpri);display:grid;place-items:center;transform:translateY(-102%);transition:transform .55s cubic-bezier(.7,0,.2,1);pointer-events:none}
+.part,.curt{visibility:hidden;transition:clip-path .55s cubic-bezier(.6,0,.2,1),transform .55s cubic-bezier(.7,0,.2,1),visibility 0s linear .6s}
+.part.on,.curt.on{visibility:visible;transition:clip-path .55s cubic-bezier(.6,0,.2,1),transform .55s cubic-bezier(.7,0,.2,1),visibility 0s}
 .curt.on{transform:none}.curt b{font:800 clamp(24px,6vw,34px) Rubik}
 .curt i{display:block;width:46px;height:46px;margin:0 auto 14px;border-radius:50%;border:5px solid color-mix(in srgb,var(--onpri) 30%,transparent);border-top-color:var(--onpri);animation:spinr .8s linear infinite}
 @keyframes spinr{to{transform:rotate(360deg)}}
