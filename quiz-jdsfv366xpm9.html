@@ -20,10 +20,6 @@ h1,h2,h3{font-family:Rubik,sans-serif;line-height:1.15;margin:0;text-wrap:balanc
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:3px solid var(--sub);outline-offset:2px}
 .wrap{max-width:760px;margin:0 auto;padding:0 16px 56px}
-header.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--card) 90%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.topin{max-width:760px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:12px}
-.curve{flex:1;height:50px}.curve svg{width:100%;height:100%;display:block}
-.pts{font:700 15px Rubik;white-space:nowrap;color:var(--pri)}
 .tbtn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;min-height:44px;font-size:14px;font-weight:600}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,4vw,32px);margin-top:22px;box-shadow:0 14px 34px -18px rgba(4,52,44,.45);animation:in .35s ease}
 @keyframes in{from{opacity:0;transform:translateY(12px)}}
@@ -158,12 +154,6 @@ tr.cl2{cursor:pointer}@media(hover:hover){tr.cl2:hover td{background:var(--pri2)
 </style>
 </head>
 <body>
-<header class="top" id="top" hidden>
-  <div class="topin">
-    <div class="curve" id="curve" aria-hidden="true"></div>
-    <div class="pts" id="pts">0 / 40</div>
-  </div>
-</header>
 <main class="wrap" id="app"></main>
 <div class="curt" id="curt" aria-hidden="true"><div style="text-align:center"><i></i><b>Marking your answers…</b></div></div>
 <div class="part" id="part" aria-hidden="true"><div><b>Part 2</b><span>10-word crossword</span></div></div>
@@ -247,21 +237,6 @@ function stepDone(st){return st.t==='cw'?CW.every((x,i)=>wordOf(S.ans,i).length=
 
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const replay=(el,c)=>{el.classList.remove(c);void el.offsetWidth;el.classList.add(c)};
-let curFrac=0,curRaf=0;
-function drawCurve(frac,label){
-  $('#pts').textContent=label;const to=Math.max(0,Math.min(1,frac)),from=curFrac;cancelAnimationFrame(curRaf);
-  if(RM||Math.abs(to-from)<1e-4){curFrac=to;paintCurve(to);return}
-  const t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/550),e=1-Math.pow(1-k,3);curFrac=from+(to-from)*e;paintCurve(curFrac);if(k<1)curRaf=requestAnimationFrame(step)};curRaf=requestAnimationFrame(step);
-}
-function paintCurve(frac){
-  const W=300,H=50,P=6,km=.18,f=x=>x/(km+x)*(1+km),m=Math.max(0,Math.min(1,frac));
-  const path=end=>{let d='';for(let k=0;k<=40;k++){const x=k/40*end,y=f(x);d+=(k?'L':'M')+(P+x*(W-2*P)).toFixed(1)+' '+(H-P-y*(H-2*P)).toFixed(1)}return d};
-  $('#curve').innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><line x1="${P}" y1="${P}" x2="${W-P}" y2="${P}" stroke="var(--line)" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>
-  <path d="${path(1)}" fill="none" stroke="var(--line)" stroke-width="3" vector-effect="non-scaling-stroke"/>
-  <path d="${path(m)}" fill="none" stroke="var(--pri)" stroke-width="4" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
-  <circle cx="${P+m*(W-2*P)}" cy="${H-P-f(m)*(H-2*P)}" r="5" fill="var(--sub)"/></svg>`;
-}
-const updTop=()=>{const n=answered();drawCurve(n/TOTAL,n+' / 40 answered')};
 
 const ENZ=`<svg viewBox="0 0 320 250" role="img" aria-label="An enzyme with a substrate entering its active site">
 <ellipse cx="156" cy="236" rx="112" ry="10" fill="var(--pri)" opacity=".14"/>
@@ -274,7 +249,7 @@ const ENZ=`<svg viewBox="0 0 320 250" role="img" aria-label="An enzyme with a su
 
 function intro(){
   document.body.classList.add('fit');
-  $('#top').hidden=true;
+  
   app.innerHTML=`<section class="card"><div class="hero"><div>
     <span class="sec">Enzyme Categories and Properties</span>
     <h1 style="margin-top:12px">Enzyme Quiz</h1>
@@ -284,7 +259,7 @@ function intro(){
     <div class="namew"><input class="name" id="nm" autocomplete="name" maxlength="60"><span class="tick" id="tk" aria-hidden="true">✓</span></div>
     <div class="err" id="er"></div>
     <button class="btn" style="width:100%">Start the quiz</button></form>
-    <p class="note">You'll see your score and answers when you finish.</p></div>${ENZ}</div></section>`;
+    </div>${ENZ}</div></section>`;
   requestAnimationFrame(()=>{const c=app.querySelector('.card');if(c&&c.getBoundingClientRect().height>innerHeight-8)document.body.classList.remove('fit')});
   const nm=$('#nm'),tk=$('#tk');const chk=()=>{const ok=nm.value.trim().length>=3;nm.classList.toggle('okk',ok);tk.classList.toggle('on',ok)};
   nm.value=S.name||'';chk();nm.oninput=()=>{$('#er').textContent='';chk()};
@@ -312,15 +287,15 @@ function markStrip(){const b=$('#strip');if(!b)return;const mx=reach();b.querySe
 const slideCls=()=>{const c=slideDir>0?'from-next':slideDir<0?'from-back':'';slideDir=0;return c};
 
 function quiz(){
-  $('#top').hidden=false;const st=S.steps[S.i];
+  const st=S.steps[S.i];
   if(st.t==='cw'){crossword();return}
   const q=byId(st.id);
   app.innerHTML=`<section class="card ${slideCls()}"><div><span class="sec">Part 1 · Multiple choice</span><span class="qn" style="display:inline-block">Question <span class="roll" id="rl"><span>${lastQ&&lastQ!==S.i+1?lastQ:S.i+1}</span></span> of 30</span></div>${stripHtml()}
   <p class="q">${esc(q.q)}</p><div class="opts stag">${st.o.map((oi,j)=>`<button class="opt ${S.ans[q.id]===oi?'on':''}" data-v="${oi}" style="animation-delay:${.12+j*.07}s"><span class="k">${'ABCD'[j]}</span><span>${esc(q.o[oi])}</span></button>`).join('')}</div>${navHtml()}</section>`;
   app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{S.ans[q.id]=+b.dataset.v;save();
     app.querySelectorAll('.opt').forEach(o=>{o.classList.toggle('on',o===b);o.style.animationDelay='0s'});app.querySelector('.opts').classList.remove('stag');replay(b,'pulse');
-    $('#nx').disabled=false;$('#nxe').textContent='';updTop();markStrip()});
-  bindNav();bindStrip();updTop();rollTo(S.i+1);
+    $('#nx').disabled=false;$('#nxe').textContent='';markStrip()});
+  bindNav();bindStrip();rollTo(S.i+1);
 }
 let lastQ=0;
 function rollTo(v){const r=$('#rl');if(!r)return;const from=lastQ;lastQ=v;if(RM||!from||from===v){r.firstElementChild.textContent=v;return}
@@ -349,17 +324,17 @@ function crossword(){
   const full=w=>wordOf(S.ans,w).length===CW[w].w.length;
   grid.addEventListener('input',e=>{const inp=e.target,k=inp.dataset.k;const v=(inp.value.match(/[a-z]/gi)||['']).pop().toUpperCase();inp.value=v;
     const before=CELLS[k].ws.map(full);
-    if(v)S.ans.cw[k]=v;else delete S.ans.cw[k];save();updTop();paint();markStrip();
+    if(v)S.ans.cw[k]=v;else delete S.ans.cw[k];save();paint();markStrip();
     if(v){replay(inp.parentNode,'pop');
       CELLS[k].ws.forEach((w,j)=>{if(!before[j]&&full(w))wcells(w).forEach((ck,i)=>{const d=grid.querySelector(`.cc[data-k="${ck}"]`);if(d){d.style.animationDelay=(.15+i*.06)+'s';d.querySelector('input').style.animationDelay=(.15+i*.06)+'s';replay(d,'wave')}})});
       const nx=step(k,1);if(nx)focusK(nx)}});
   grid.addEventListener('keydown',e=>{const k=e.target.dataset.k;if(!k)return;const[r,c]=k.split(',').map(Number);
-    if(e.key==='Backspace'&&!e.target.value){const pv=step(k,-1);if(pv){e.preventDefault();delete S.ans.cw[pv];const el=grid.querySelector(`input[data-k="${pv}"]`);el.value='';save();updTop();focusK(pv)}}
+    if(e.key==='Backspace'&&!e.target.value){const pv=step(k,-1);if(pv){e.preventDefault();delete S.ans.cw[pv];const el=grid.querySelector(`input[data-k="${pv}"]`);el.value='';save();focusK(pv)}}
     const mv={ArrowRight:[0,1,'A'],ArrowLeft:[0,-1,'A'],ArrowDown:[1,0,'D'],ArrowUp:[-1,0,'D']}[e.key];
     if(mv){e.preventDefault();const nk=(r+mv[0])+','+(c+mv[1]);if(CELLS[nk]){const w=CELLS[nk].ws.find(w=>CW[w].d===mv[2]);act.w=w??CELLS[nk].ws[0];focusK(nk)}}});
   app.querySelectorAll('.cl').forEach(b=>b.onclick=()=>{const w=+b.dataset.w,cs=wcells(w);const k=cs.find(k=>!S.ans.cw[k])||cs[0];act={k,w};focusK(k);paint()});
   if(act.k===null)act={k:wcells(ORDER[0])[0],w:ORDER[0]};
-  paint();bindNav();bindStrip();updTop();
+  paint();bindNav();bindStrip();
 }
 function paint(){
   const grid=$('#grid');if(!grid)return;const on=new Set(wcells(act.w));
@@ -369,7 +344,7 @@ function paint(){
 }
 
 function check(){
-  $('#top').hidden=false;updTop();
+  
   const miss=S.steps.filter(st=>!stepDone(st)).length;
   app.innerHTML=`<section class="card ${slideCls()}"><h2 style="font-size:32px">Ready to submit?</h2>
   <p class="hint" style="font-size:16px">${miss?`<b>${miss}</b> screen${miss>1?'s are':' is'} not finished yet (shown in light). Tap a number to go back to it.`:'All done. Check your answers or submit.'}</p>
@@ -440,7 +415,7 @@ async function saveCard(R){
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='enzyme-quiz-result.png';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);return 'saved';
 }
 function done(){
-  const R=S.result;$('#top').hidden=false;drawCurve(R.score/TOTAL,R.score+' / 40');
+  const R=S.result;
   const st=(saveState==='saving'||S.saved||saveState==='ok')?'':'<p class="note bad">Your result has not reached your teacher yet. Check your internet connection and tap “Try again”. You can also tap “Copy result” and send it to your teacher.</p><button class="btn g" id="rt" style="margin-top:8px">Try again</button>';
   const nb=40-R.score;
   app.innerHTML=`<section class="card"><div class="res">${ring(R.score)}<div>
@@ -495,7 +470,7 @@ async function loadRows(){
   dash();
 }
 function dash(){
-  $('#top').hidden=true;
+  
   if(!adminOk){app.innerHTML=`<section class="card"><h2 style="font-size:32px">Teacher results</h2><p class="hint">Enter the admin passcode to see student results.</p>
     <form id="af" novalidate><input class="name" id="ak" autocomplete="off" placeholder="Admin passcode"><div class="err" id="aer">${loadErr}</div><button class="btn" style="width:100%">Open results</button></form></section>`;
     $('#af').onsubmit=e=>{e.preventDefault();const v=$('#ak').value.trim();if(!v){$('#aer').textContent='Enter the passcode first';return}adminKey=v;loadRows()};return}
