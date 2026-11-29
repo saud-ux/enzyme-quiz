@@ -349,7 +349,7 @@ function check(){
   app.innerHTML=`<section class="card ${slideCls()}"><h2 style="font-size:32px">Ready to submit?</h2>
   <p class="hint" style="font-size:16px">${miss?`<b>${miss}</b> screen${miss>1?'s are':' is'} not finished yet (shown in light). Tap a number to go back to it.`:'All done. Check your answers or submit.'}</p>
   <div class="dots">${S.steps.map((st,i)=>`<button class="dot ${stepDone(st)?'done':''}" data-i="${i}" aria-label="Screen ${i+1}">${st.t==='cw'?'✎':i+1}</button>`).join('')}</div>
-  <p class="note">You cannot change your answers after submitting.</p>
+
   <div class="nav"><button class="btn g" id="bk">← Back to questions</button><span class="sp"></span><button class="btn" id="sb">Submit quiz</button></div></section>`;
   app.querySelectorAll('.dot').forEach(b=>b.onclick=()=>{S.i=+b.dataset.i;S.phase='quiz';save();render();scrollTo(0,0)});
   $('#bk').onclick=()=>{S.phase='quiz';save();render()};$('#sb').onclick=submit;
