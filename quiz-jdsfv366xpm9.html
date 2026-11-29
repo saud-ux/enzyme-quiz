@@ -334,9 +334,16 @@ function crossword(){keepCard=false;
   const grid=$('#grid');
   const focusK=k=>{const el=grid.querySelector(`input[data-k="${k}"]`);if(el)el.focus({preventScroll:false})};
   const setAct=(k,w)=>{act={k,w};paint()};
-  grid.addEventListener('pointerdown',e=>{const inp=e.target.closest('input');if(!inp)return;const k=inp.dataset.k,ws=CELLS[k].ws;
-    if(act.k===k&&ws.length>1){e.preventDefault();setAct(k,ws.find(w=>w!==act.w));focusK(k)}});
+  let pend=null;
+  const startOf=w=>{const cs=wcells(w);return cs.find(c=>!S.ans.cw[c])||cs[0]};
+  grid.addEventListener('pointerdown',e=>{const inp=e.target.closest('input');if(!inp)return;const k=inp.dataset.k,ws=CELLS[k].ws;pend=null;
+    const here=grid.contains(document.activeElement);
+    if(here&&act.k===k&&ws.length>1){e.preventDefault();const w=ws.find(w=>w!==act.w),t=startOf(w);setAct(t,w);focusK(t);return}
+    if(here&&wcells(act.w).includes(k))return;
+    const w=ws.slice().sort((a,b)=>wcells(a).indexOf(k)-wcells(b).indexOf(k)||(CW[a].d==='A'?-1:1))[0],t=startOf(w);
+    pend={k:t,w};if(inp===document.activeElement){e.preventDefault();pend=null;setAct(t,w);focusK(t)}});
   grid.addEventListener('focusin',e=>{const k=e.target.dataset.k;if(!k)return;const ws=CELLS[k].ws;
+    if(pend){const p=pend;pend=null;setAct(p.k,p.w);if(p.k!==k)focusK(p.k);return}
     const keep=ws.includes(act.w)?act.w:(ws.find(w=>CW[w].d===(CW[act.w]||{}).d)??ws[0]);setAct(k,keep)});
   const step=(k,dir)=>{const cs=wcells(act.w),i=cs.indexOf(k)+dir;return cs[i]};
   const full=w=>wordOf(S.ans,w).length===CW[w].w.length;
