@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enzyme Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4fbf7,#0b1a15);--card:light-dark(#ffffff,#11251e);--ink:light-dark(#04342c,#e6f5ee);--mute:light-dark(#4a6e63,#9cc4b6);
+--line:light-dark(#cfe9dd,#23453a);--pri:light-dark(#0f6e56,#4fd1a5);--pri2:light-dark(#e1f5ee,#143a2e);--onpri:light-dark(#ffffff,#04342c);
+--sub:#ef9f27;--ok:light-dark(#1d9e75,#4fd1a5);--ok2:light-dark(#e1f5ee,#123a30);--bad:light-dark(#c0392b,#ff7a6b);--bad2:light-dark(#fcebeb,#3e1a16);
+--g1:light-dark(#f4fbf7,#10241d);--g2:light-dark(#eaf7f0,#0d1f19);--g3:light-dark(#bfe6d3,#0b2a20);--g4:light-dark(#3fa37f,#0a3b2c);--g5:light-dark(#0b5a45,#04261c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:16px/1.6 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh;background:var(--g5)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse 90% 80% at 50% 45%,var(--g1) 0%,var(--g2) 45%,var(--g3) 66%,var(--g4) 84%,var(--g5) 100%)}
+h1,h2,h3{font-family:Rubik,sans-serif;line-height:1.15;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sub);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 56px}
+header.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--card) 90%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topin{max-width:760px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;gap:12px}
+.curve{flex:1;height:50px}.curve svg{width:100%;height:100%;display:block}
+.pts{font:700 15px Rubik;white-space:nowrap;color:var(--pri)}
+.tbtn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;min-height:44px;font-size:14px;font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,4vw,32px);margin-top:22px;box-shadow:0 14px 34px -18px rgba(4,52,44,.45);animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}
+.card.from-next{animation:fromNext .38s cubic-bezier(.2,.8,.2,1)}.card.from-back{animation:fromBack .38s cubic-bezier(.2,.8,.2,1)}
+.card.to-next{animation:toNext .2s ease-in forwards}.card.to-back{animation:toBack .2s ease-in forwards}
+@keyframes fromNext{from{opacity:0;transform:translateX(56px)}}@keyframes fromBack{from{opacity:0;transform:translateX(-56px)}}
+@keyframes toNext{to{opacity:0;transform:translateX(-56px)}}@keyframes toBack{to{opacity:0;transform:translateX(56px)}}
+.opts.stag .opt{animation:rise .42s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+.opt .k{position:relative;overflow:hidden}
+.opt.pulse{animation:press .32s ease}
+@keyframes press{45%{transform:scale(.97)}}
+.opt.pulse .k::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--sub);animation:ring .5s ease-out forwards}
+@keyframes ring{from{transform:scale(0);opacity:.9}to{transform:scale(2.4);opacity:0}}
+.cc.pop input{animation:pop .28s cubic-bezier(.2,1.8,.4,1)}
+@keyframes pop{from{transform:scale(.3)}}
+.cc.wave{animation:wave .55s ease}
+@keyframes wave{40%{transform:translateY(-6px);background:var(--pri);border-color:var(--pri)}}
+.cc.wave input{animation:waveTxt .55s ease}
+@keyframes waveTxt{40%{color:var(--onpri)}}
+.part{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:var(--pri);color:var(--onpri);text-align:center;clip-path:circle(0% at 50% 50%);transition:clip-path .55s cubic-bezier(.6,0,.2,1);pointer-events:none}
+.part.on{clip-path:circle(150% at 50% 50%)}
+.part b{display:block;font:800 clamp(34px,8vw,52px) Rubik}.part span{font-size:17px;opacity:.85}
+.part div{transform:translateY(14px);opacity:0;transition:.4s .25s}.part.on div{transform:none;opacity:1}
+.roll{display:inline-block;position:relative;overflow:hidden;height:1.3em;min-width:1.4em;vertical-align:bottom;text-align:center}
+.roll span{position:absolute;inset:0;transition:transform .38s cubic-bezier(.2,.8,.2,1)}
+.curt{position:fixed;inset:0;z-index:20;background:var(--pri);color:var(--onpri);display:grid;place-items:center;transform:translateY(-102%);transition:transform .55s cubic-bezier(.7,0,.2,1);pointer-events:none}
+.curt.on{transform:none}.curt b{font:800 clamp(24px,6vw,34px) Rubik}
+.curt i{display:block;width:46px;height:46px;margin:0 auto 14px;border-radius:50%;border:5px solid color-mix(in srgb,var(--onpri) 30%,transparent);border-top-color:var(--onpri);animation:spinr .8s linear infinite}
+@keyframes spinr{to{transform:rotate(360deg)}}
+.strip{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0 4px}
+.strip button{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);background:var(--card);font:700 10px Rubik;padding:0;display:grid;place-items:center;color:var(--mute);transition:background .2s,transform .15s}
+.strip button.d{background:var(--pri);border-color:var(--pri);color:var(--onpri)}
+.strip button.c{outline:3px solid var(--sub);outline-offset:1px;transform:scale(1.12)}
+.strip button[disabled]{opacity:.45;cursor:default}
+.namew{position:relative}
+.namew input.name{padding-right:48px;transition:border-color .25s,box-shadow .25s}
+.namew input.name.okk{border-color:var(--ok);box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 18%,transparent)}
+.tick{position:absolute;right:14px;top:50%;transform:translateY(-50%) scale(0);color:var(--ok);font:800 20px Rubik;transition:transform .3s cubic-bezier(.2,1.8,.4,1);pointer-events:none}
+.tick.on{transform:translateY(-50%) scale(1)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:center}
+.hero svg{width:100%;height:auto}
+.hero h1{font-size:clamp(34px,6vw,50px);font-weight:800}
+.hero p{color:var(--mute);margin:10px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.chip{background:var(--pri2);color:var(--pri);border-radius:99px;padding:4px 12px;font-size:14px;font-weight:600}
+label.f{display:block;font-weight:600;margin:6px 0}
+input.name{width:100%;font:inherit;font-size:17px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:50px}
+input.name:focus{border-color:var(--pri);outline:none}
+.err{color:var(--bad);font-size:13px;min-height:20px;margin-top:4px}
+.btn{border:0;border-radius:14px;padding:12px 22px;min-height:50px;font-weight:700;font-size:17px;background:var(--pri);color:var(--onpri);transition:transform .12s}
+.btn:active{transform:scale(.97)}.btn[disabled]{opacity:.4;cursor:not-allowed}
+.btn.g{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.sp{flex:1}
+.sec{display:inline-block;font-size:13px;font-weight:700;color:var(--pri);background:var(--pri2);border-radius:8px;padding:2px 10px}
+.qn{color:var(--mute);font-size:14px;margin-left:8px}
+.q{font-size:clamp(18px,2.6vw,21px);font-weight:600;margin:14px 0 18px;line-height:1.45}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:12px 14px;min-height:54px;font-size:16px;transition:border-color .15s,background .15s,transform .15s}
+@media(hover:hover){.opt:hover{border-color:var(--pri)}}
+.opt .k{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:700 15px Rubik;background:var(--card);border:2px solid var(--line)}
+.opt.on{border-color:var(--pri);background:var(--pri2);transform:translateX(4px)}
+.opt.on .k{background:var(--pri);color:var(--onpri);border-color:var(--pri)}
+.nav{margin-top:22px;display:flex;gap:10px;align-items:center}
+.hint{color:var(--mute);font-size:14px;margin:4px 0 12px}
+.cwcard{padding:clamp(12px,3vw,28px)}
+.clue{display:flex;gap:10px;align-items:flex-start;background:var(--pri2);border-radius:12px;padding:10px 12px;margin:10px 0 12px;min-height:52px}
+.clue b{font-family:Rubik;color:var(--pri);white-space:nowrap;flex:none}
+.grid{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:2px;max-width:520px;margin:0 auto}
+.cx{aspect-ratio:1}
+.cc{position:relative;aspect-ratio:1;background:var(--card);border:1.5px solid var(--line);border-radius:4px;transition:background .12s}
+.cc .nm{position:absolute;top:0;left:2px;font:600 9px Rubik;color:var(--mute);pointer-events:none;line-height:1.2}
+.cc input{width:100%;height:100%;border:0;background:transparent;text-align:center;font:700 16px Rubik;color:var(--ink);text-transform:uppercase;padding:6px 0 0;caret-color:transparent;border-radius:3px}
+.cc input:focus{outline:none}
+.cc.wd{background:var(--pri2);border-color:var(--pri)}
+.cc.cur{background:var(--sub);border-color:var(--sub)}.cc.cur input{color:#2a1700}
+.cls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
+.cls h3{font-size:17px;margin-bottom:6px}
+.cl{display:flex;gap:8px;width:100%;text-align:left;border:0;background:transparent;padding:7px 8px;border-radius:10px;font-size:14px;line-height:1.4;min-height:40px}
+.cl b{font-family:Rubik;color:var(--pri);flex:none;width:22px}
+.cl.act{background:var(--pri2)}.cl.dn{color:var(--mute)}.cl.dn span::after{content:" ✓";color:var(--ok);font-weight:700}
+@media(max-width:600px){.hero{grid-template-columns:1fr}.hero svg{max-width:280px;margin:0 auto;order:-1}.cls{grid-template-columns:1fr}.cc .nm{font-size:7px}.cc input{font-size:13px;padding-top:4px}}
+.dots{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:6px;margin:14px 0}
+.dot{min-height:42px;border-radius:10px;border:2px solid var(--line);background:var(--bg);font:700 14px Rubik}
+.dot.done{background:var(--pri);border-color:var(--pri);color:var(--onpri)}
+.res{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center}
+.ring{width:170px;height:170px}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:15px}
+.bar i{grid-column:1/-1;height:10px;border-radius:9px;background:var(--line);overflow:hidden;display:block}
+.bar i span{display:block;height:100%;background:var(--pri);border-radius:9px}
+.note{font-size:14px;color:var(--mute);margin-top:12px}.note.ok{color:var(--ok)}.note.bad{color:var(--bad)}
+@media(max-width:600px){.res{grid-template-columns:1fr;justify-items:center;text-align:center}.bars{width:100%;text-align:left}}
+.rv{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:10px;border-left:6px solid var(--ok)}
+.rv.x{border-left-color:var(--bad)}
+.rv .q{font-size:17px;margin:4px 0 10px}
+.ro{display:flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:12px;padding:8px 10px;margin-top:6px;font-size:15px}
+.ro i{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:700 12px Rubik;font-style:normal;border:2px solid var(--line)}
+.ro.bad{border-color:var(--bad);background:var(--bad2)}.ro.bad i{background:var(--bad);border-color:var(--bad);color:#fff}
+.ro.ok{border-color:var(--ok);background:var(--ok2)}.ro.ok i{background:var(--ok);border-color:var(--ok);color:#fff}
+.ro>span:not(.tg){flex:1 1 0}.ro .tg{flex:none;margin-left:auto;font-size:12px;font-weight:700;text-align:right;max-width:76px;line-height:1.25}.ro.bad .tg{color:var(--bad)}.ro.ok .tg{color:var(--ok)}
+.ex{margin-top:10px;border-radius:12px;padding:10px 12px;background:var(--pri2)}
+.ex b{font-size:13px;color:var(--pri)}.ex p{margin:2px 0 0;font-size:15px}
+.rh{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:700}
+.rh .s{color:var(--ok)}.rv.x .rh .s{color:var(--bad)}
+.word{font:700 17px Rubik;letter-spacing:.12em}
+.filt{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
+.filt button{border:2px solid var(--line);background:var(--bg);border-radius:99px;padding:6px 14px;min-height:40px;font-weight:600;font-size:14px}
+.filt button.on{background:var(--pri);color:var(--onpri);border-color:var(--pri)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}
+td.n{text-align:right;font:700 15px Rubik;white-space:nowrap}
+tr.cl2{cursor:pointer}@media(hover:hover){tr.cl2:hover td{background:var(--pri2)}}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.stat{background:var(--bg);border-radius:14px;padding:12px;text-align:center}
+.stat b{display:block;font:700 28px Rubik;color:var(--pri)}.stat span{font-size:13px;color:var(--mute)}
+.del{border:2px solid var(--bad);color:var(--bad);background:transparent;border-radius:10px;padding:6px 12px;min-height:40px;font-weight:700;font-size:14px}
+.del.arm{background:var(--bad);color:#fff}
+</style>
+</head>
+<body>
+<header class="top" id="top" hidden>
+  <div class="topin">
+    <div class="curve" id="curve" aria-hidden="true"></div>
+    <div class="pts" id="pts">0 / 40</div>
+  </div>
+</header>
+<main class="wrap" id="app"></main>
+<div class="curt" id="curt" aria-hidden="true"><div style="text-align:center"><i></i><b>Marking your answers…</b></div></div>
+<div class="part" id="part" aria-hidden="true"><div><b>Part 2</b><span>10-word crossword</span></div></div>
+
+<script>
+{
+const MCQ=[
+{id:'m1',q:'Enzymes are best described as:',o:['Protein catalysts that speed up biochemical reactions without being permanently changed','Lipids that store energy for chemical reactions','Proteins that are consumed during the reactions they speed up','Carbohydrates that slow down metabolic reactions'],e:'Enzymes are protein catalysts that accelerate biochemical reactions without undergoing permanent changes themselves.'},
+{id:'m2',q:'Most enzyme names end with the suffix:',o:['-ase','-ose','-ine','-ide'],e:'Most recommended enzyme names end with "-ase" (e.g., lipase, urease). "-ose" is used for sugars.'},
+{id:'m3',q:'Which enzyme breaks down lipids?',o:['Lipase','Maltase','Amylase','RNase'],e:'Enzymes are often named after their substrate: lipids → lipase.'},
+{id:'m4',q:'Which enzyme helps convert RNA to its monomers?',o:['RNase','DNase','Lipase','Maltase'],e:'Named after its substrate: RNase breaks RNA down into its monomers (nucleotides).'},
+{id:'m5',q:'Which enzyme is named after the type of reaction it performs?',o:['Lactate dehydrogenase','Trypsin','Pepsin','Urease'],e:'Lactate dehydrogenase is named after its reaction (removing hydrogen from lactate). Urease is named after its substrate, and trypsin and pepsin keep trivial names.'},
+{id:'m6',q:'Which organization classifies enzymes into six major categories?',o:['IUBMB','WHO','FDA','CDC'],e:'The International Union of Biochemistry and Molecular Biology (IUBMB) classifies enzymes into six major classes, each with a classification number.'},
+{id:'m7',q:'Which enzyme class catalyzes the cleavage of C–C, C–S and certain C–N bonds without hydrolysis or oxidation?',o:['Lyases','Hydrolases','Ligases','Oxidoreductases'],e:'Lyases cleave C–C, C–S and some C–N bonds without water or oxidation (e.g., pyruvate decarboxylase).'},
+{id:'m8',q:'Which enzyme class catalyzes the racemization of optical or geometric isomers?',o:['Isomerases','Transferases','Lyases','Ligases'],e:'Isomerases interconvert isomers (e.g., methylmalonyl CoA mutase: methylmalonyl CoA → succinyl CoA).'},
+{id:'m9',q:'Ligases form bonds between carbon and O, S or N together with:',o:['Hydrolysis of high-energy phosphate bonds (usually ATP)','The addition of water','Transfer of electrons between molecules','Release of CO₂'],e:'Ligases join molecules using the energy from ATP hydrolysis (e.g., pyruvate carboxylase).'},
+{id:'m10',q:'Lactate dehydrogenase converts lactate to pyruvate while NAD⁺ becomes NADH. It belongs to:',o:['Oxidoreductases','Transferases','Hydrolases','Isomerases'],e:'Electrons move from lactate to NAD⁺, which is an oxidation–reduction reaction, so the enzyme is an oxidoreductase.'},
+{id:'m11',q:'Serine hydroxymethyltransferase converts serine to glycine. It belongs to:',o:['Transferases','Lyases','Ligases','Oxidoreductases'],e:'It transfers a one-carbon group from serine (to tetrahydrofolate), so it is a transferase.'},
+{id:'m12',q:'Pyruvate carboxylase converts pyruvate + CO₂ to oxaloacetate using ATP. It belongs to:',o:['Ligases','Lyases','Hydrolases','Isomerases'],e:'It forms a new C–C bond and uses ATP, the hallmark of a ligase.'},
+{id:'m13',q:'Which statement about hydrolases is correct?',o:['They cleave bonds by adding water','They cleave bonds by removing water','They transfer groups between molecules','They form bonds using ATP'],e:'Hydrolases break bonds by adding water (e.g., urease: urea + H₂O → CO₂ + 2NH₃).'},
+{id:'m14',q:'The specific region of an enzyme where substrates bind is called the:',o:['Active site','Prosthetic group','Allosteric tail','Apoenzyme'],e:'The active site is a pocket or groove where substrates bind, forming the enzyme–substrate (ES) complex.'},
+{id:'m15',q:'In the binding site, the substrate attaches through:',o:['Non-covalent interactions (hydrogen bonds, van der Waals, ionic, hydrophobic)','Covalent peptide bonds only','Disulfide bridges only','Phosphodiester bonds'],e:'The binding site holds the substrate with non-covalent forces: hydrogen bonds, van der Waals forces, ionic bonds and hydrophobic interactions.'},
+{id:'m16',q:'The catalytic site is:',o:['The part of the active site where the substrate is transformed into product','The part of the enzyme that binds metal ions only','A site outside the enzyme where products are stored','The non-protein part of a holoenzyme'],e:'The catalytic site contains key amino acid residues that convert the substrate into the product.'},
+{id:'m17',q:'Enzymes accelerate reactions compared with uncatalyzed reactions by about:',o:['10³ to 10⁸ times','2 to 10 times','10 to 100 times','Exactly 1,000 times'],e:'Enzymes make reactions 10³ to 10⁸ times faster than uncatalyzed reactions.'},
+{id:'m18',q:'The turnover number (kcat) is:',o:['The number of substrate molecules converted to product per enzyme per second','The temperature at which an enzyme denatures','The number of active sites on one enzyme','The pH at which an enzyme is most active'],e:'kcat = substrate molecules converted to product per enzyme per second (typically 10²–10⁴ s⁻¹).'},
+{id:'m19',q:'A coenzyme that is permanently associated with the enzyme and returns to its original form (e.g., FAD) is a:',o:['Prosthetic group','Cosubstrate','Apoenzyme','Cofactor'],e:'Prosthetic groups such as FAD stay bound and return to their original form. Cosubstrates such as NAD⁺ bind only transiently.'},
+{id:'m20',q:'Which best describes a cosubstrate?',o:['A coenzyme transiently associated with the enzyme and altered during the reaction (e.g., NAD⁺)','A coenzyme permanently bound to the enzyme (e.g., FAD)','A metal ion such as Zn²⁺','The inactive protein part of an enzyme'],e:'Cosubstrates like NAD⁺ associate briefly with the enzyme and are changed by the reaction.'},
+{id:'m21',q:'Coenzymes are:',o:['Organic molecules derived from vitamins (e.g., NAD⁺, FAD)','Metal ions such as Fe²⁺','Inactive enzymes without their non-protein part','Products released from the active site'],e:'Coenzymes are organic, vitamin-derived helpers like NAD⁺ and FAD. Metal ions are called cofactors.'},
+{id:'m22',q:'What happens to the reaction rate when substrate concentration is increased beyond the point of Vmax?',o:['It stays constant because all active sites are occupied','It keeps increasing in a straight line','It falls to zero','It doubles each time substrate doubles'],e:'At Vmax all active sites are saturated, so adding more substrate does not raise the rate.'},
+{id:'m23',q:'Reaction velocity (v) is often measured in:',o:['Micromoles of product per minute','Grams of enzyme per litre','Degrees Celsius per minute','Moles of water per hour'],e:'v is the number of substrate molecules converted to product per unit time, often micromoles of product per minute.'},
+{id:'m24',q:'According to the lock-and-key model:',o:['The active site is precisely shaped to fit a specific substrate','The active site changes shape after the substrate binds','The enzyme is consumed in the reaction','Any substrate can bind to any enzyme'],e:'Like a key in a lock, the substrate must have a shape complementary to the active site.'},
+{id:'m25',q:'According to the induced fit model:',o:['The flexible active site changes conformation when the substrate binds','The active site is rigid and never changes shape','The substrate changes the enzyme’s amino acid sequence','The enzyme binds the product before the substrate'],e:'In induced fit, binding causes a conformational change that gives a snugger fit and positions the substrate for catalysis.'},
+{id:'m26',q:'Why does reaction velocity increase with temperature up to the optimum?',o:['Molecules gain kinetic energy, so substrates collide with active sites more often','The enzyme denatures and becomes more active','The pH of the solution falls','Cofactors are released from the enzyme'],e:'Higher temperature gives molecules more kinetic energy, increasing collisions with active sites until the optimal temperature.'},
+{id:'m27',q:'The optimal temperature for most human enzymes is:',o:['35–40 °C','20–25 °C','50–60 °C','About 70 °C'],e:'Most human enzymes work best at 35–40 °C and start to denature above 40 °C.'},
+{id:'m28',q:'Taq polymerase is used in PCR because it:',o:['Comes from thermophilic bacteria and is heat-stable','Works best at pH 2','Does not need a substrate','Is a human enzyme with an optimum of 37 °C'],e:'Enzymes from thermophiles (e.g., in hot springs, optimum ~70 °C) resist denaturation, so heat-stable Taq polymerase suits PCR.'},
+{id:'m29',q:'At extreme pH values, enzymes lose activity mainly because:',o:['Ionic interactions that stabilize their structure are disrupted (denaturation)','Water is added to their peptide bonds','They gain too much kinetic energy','They turn into cofactors'],e:'pH changes the ionization of amino acid side chains; at extremes the ionic interactions holding the 3D shape break and the enzyme denatures.'},
+{id:'m30',q:'Compartmentalizing enzymes inside specific organelles helps to:',o:['Isolate reactions, provide a favourable environment and organize pathways','Denature unwanted enzymes','Raise Vmax without limit','Remove the need for substrates'],e:'Localization within organelles isolates reactions, gives them a suitable environment and organizes metabolic pathways.'}];
+
+const CW=[
+{w:'DENATURATION',r:9,c:2,d:'A',cl:'Loss of an enzyme’s functional 3D structure due to high temperature or extreme pH'},
+{w:'UREASE',r:7,c:3,d:'D',cl:'Hydrolase that converts urea into ammonia and carbon dioxide'},
+{w:'SPECIFICITY',r:3,c:11,d:'D',cl:'Property that lets an enzyme act only on particular substrates and reactions'},
+{w:'HOLOENZYME',r:13,c:4,d:'A',cl:'The active enzyme together with its non-protein component'},
+{w:'APOENZYME',r:5,c:13,d:'D',cl:'The inactive enzyme without its non-protein component'},
+{w:'SUBSTRATE',r:11,c:0,d:'A',cl:'Molecule that binds to the active site and is converted into product'},
+{w:'COFACTOR',r:2,c:8,d:'D',cl:'Metal ion, such as Zn²⁺ or Fe²⁺, that an enzyme needs'},
+{w:'SATURATION',r:3,c:0,d:'A',cl:'State reached at Vmax when all active sites are occupied'},
+{w:'PEPSIN',r:0,c:0,d:'D',cl:'Stomach enzyme that is most active at pH 2'},
+{w:'TRYPSIN',r:7,c:0,d:'D',cl:'Small-intestine enzyme with an optimum near pH 8'}];
+const N=14,TOTAL=40;
+
+const CELLS={};
+CW.forEach((x,i)=>{for(let j=0;j<x.w.length;j++){const r=x.d==='A'?x.r:x.r+j,c=x.d==='A'?x.c+j:x.c,k=r+','+c;(CELLS[k]=CELLS[k]||{r,c,ch:x.w[j],ws:[]}).ws.push(i)}});
+const starts=[...new Set(CW.map(x=>x.r*100+x.c))].sort((a,b)=>a-b);
+CW.forEach(x=>x.n=starts.indexOf(x.r*100+x.c)+1);
+const wcells=i=>{const x=CW[i];return [...x.w].map((_,j)=>x.d==='A'?x.r+','+(x.c+j):(x.r+j)+','+x.c)};
+const ORDER=CW.map((x,i)=>i).sort((a,b)=>(CW[a].d===CW[b].d?CW[a].n-CW[b].n:CW[a].d==='A'?-1:1));
+
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const byId=id=>MCQ.find(x=>x.id===id);
+const KEY='enzyme-quiz-en-v1';
+const fresh=()=>({phase:'intro',name:'',steps:[],i:0,ans:{cw:{}},result:null});
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const clear=()=>{try{localStorage.removeItem(KEY)}catch(e){}};
+let S=load()||fresh();
+const SB_URL='https://oirphxkoynjmqwaloexa.supabase.co',SB_KEY='sb_publishable_R-BG_tD3-9CVAU3rL2yFwQ_nak88-jo';
+async function rpc(fn,body){const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!r.ok)throw new Error(r.status===400||r.status===404?'denied':'net');const t=await r.text();return t?JSON.parse(t):null}
+const ADMIN=/\/admin(\.html)?\/?$/.test(location.pathname)||location.hash.startsWith('#admin');
+let adminKey='';try{adminKey=sessionStorage.getItem('eq-admin')||''}catch(e){}
+{const m=location.hash.match(/^#(?:admin-)?key-([A-Za-z0-9]+)$/);if(m){adminKey=m[1];try{sessionStorage.setItem('eq-admin',adminKey)}catch(e){};history.replaceState(null,'',location.pathname+(ADMIN?'#admin':''))}}
+let saveState='';
+
+const wordOf=(ans,i)=>wcells(i).map(k=>((ans.cw||{})[k]||'')).join('');
+function grade(ans){const a=ans||{};let mcq=0,cw=0;MCQ.forEach(q=>{if(a[q.id]===0)mcq++});CW.forEach((x,i)=>{if(wordOf(a,i)===x.w)cw++});return{mcq,cw,total:mcq+cw}}
+function answered(){let n=0;MCQ.forEach(q=>{if(S.ans[q.id]!==undefined)n++});CW.forEach((x,i)=>{if(wordOf(S.ans,i).length===x.w.length)n++});return n}
+function stepDone(st){return st.t==='cw'?CW.every((x,i)=>wordOf(S.ans,i).length===x.w.length):S.ans[st.id]!==undefined}
+
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const replay=(el,c)=>{el.classList.remove(c);void el.offsetWidth;el.classList.add(c)};
+let curFrac=0,curRaf=0;
+function drawCurve(frac,label){
+  $('#pts').textContent=label;const to=Math.max(0,Math.min(1,frac)),from=curFrac;cancelAnimationFrame(curRaf);
+  if(RM||Math.abs(to-from)<1e-4){curFrac=to;paintCurve(to);return}
+  const t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/550),e=1-Math.pow(1-k,3);curFrac=from+(to-from)*e;paintCurve(curFrac);if(k<1)curRaf=requestAnimationFrame(step)};curRaf=requestAnimationFrame(step);
+}
+function paintCurve(frac){
+  const W=300,H=50,P=6,km=.18,f=x=>x/(km+x)*(1+km),m=Math.max(0,Math.min(1,frac));
+  const path=end=>{let d='';for(let k=0;k<=40;k++){const x=k/40*end,y=f(x);d+=(k?'L':'M')+(P+x*(W-2*P)).toFixed(1)+' '+(H-P-y*(H-2*P)).toFixed(1)}return d};
+  $('#curve').innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><line x1="${P}" y1="${P}" x2="${W-P}" y2="${P}" stroke="var(--line)" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>
+  <path d="${path(1)}" fill="none" stroke="var(--line)" stroke-width="3" vector-effect="non-scaling-stroke"/>
+  <path d="${path(m)}" fill="none" stroke="var(--pri)" stroke-width="4" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+  <circle cx="${P+m*(W-2*P)}" cy="${H-P-f(m)*(H-2*P)}" r="5" fill="var(--sub)"/></svg>`;
+}
+const updTop=()=>{const n=answered();drawCurve(n/TOTAL,n+' / 40 answered')};
+
+const ENZ=`<svg viewBox="0 0 320 250" role="img" aria-label="An enzyme with a substrate entering its active site">
+<ellipse cx="156" cy="236" rx="112" ry="10" fill="var(--pri)" opacity=".14"/>
+<path d="M62 124c0-58 46-96 102-96 58 0 104 38 104 96 0 30-10 52-28 70-22 22-50 30-80 30-58 0-98-42-98-100z" fill="var(--pri)"/>
+<path d="M134 30v40h40l12-20-12-20z" fill="var(--card)"/>
+<path d="M98 84c18-26 42-38 70-36" stroke="#fff" stroke-opacity=".4" stroke-width="7" fill="none" stroke-linecap="round"/>
+<g><animateTransform attributeName="transform" type="translate" values="0 -24;0 -2;0 -24" dur="3.2s" repeatCount="indefinite"/><path d="M136 6h34l13 22-13 22h-34z" fill="var(--sub)"/></g>
+<text x="112" y="160" fill="#fff" font-family="Rubik" font-weight="700" font-size="21">Enzyme</text>
+<text x="196" y="26" fill="var(--sub)" font-family="Rubik" font-weight="700" font-size="15">Substrate</text></svg>`;
+
+function intro(){
+  $('#top').hidden=true;
+  app.innerHTML=`<section class="card"><div class="hero"><div>
+    <span class="sec">Enzyme Categories and Properties</span>
+    <h1 style="margin-top:12px">Enzyme Quiz</h1>
+    <p>Covers enzyme classes, their properties, and what affects reaction velocity.</p>
+    <div class="chips"><span class="chip">40 marks</span><span class="chip">30 multiple choice</span><span class="chip">10-word crossword</span><span class="chip">No timer</span></div>
+    <form id="f" novalidate><label class="f" for="nm">Enter your full name</label>
+    <div class="namew"><input class="name" id="nm" autocomplete="name" maxlength="60"><span class="tick" id="tk" aria-hidden="true">✓</span></div>
+    <div class="err" id="er"></div>
+    <button class="btn" style="width:100%">Start the quiz</button></form>
+    <p class="note">You'll see your score and answers when you finish.</p></div>${ENZ}</div></section>`;
+  const nm=$('#nm'),tk=$('#tk');const chk=()=>{const ok=nm.value.trim().length>=3;nm.classList.toggle('okk',ok);tk.classList.toggle('on',ok)};
+  nm.value=S.name||'';chk();nm.oninput=()=>{$('#er').textContent='';chk()};
+  $('#f').onsubmit=e=>{e.preventDefault();const v=nm.value.trim().replace(/\s+/g,' ');
+    if(v.length<3){$('#er').textContent='Please write your full name';nm.focus();return}
+    S={phase:'quiz',name:v,steps:[...shuf(MCQ).map(q=>({t:'mcq',id:q.id,o:shuf([0,1,2,3])})),{t:'cw'}],i:0,ans:{cw:{}},result:null};save();slideDir=1;lastQ=0;render()};
+}
+
+function navHtml(){const last=S.i===S.steps.length-1,st=S.steps[S.i],lock=st.t==='mcq'&&S.ans[st.id]===undefined;
+  return `<div class="nav"><button class="btn g" id="pv" ${S.i===0?'disabled':''}>← Back</button><span class="sp"></span><button class="btn" id="nx" ${lock?'disabled':''}>${last?'Review and submit':'Next →'}</button></div>
+  <p class="hint" id="nxe" style="text-align:right;min-height:20px;margin-top:8px">${lock?'Pick an answer first':''}</p>`}
+let slideDir=0,moving=false;
+function goTo(dir,change){{const go=(dir,change)=>{if(moving)return;moving=true;document.activeElement&&document.activeElement.blur();const c=app.querySelector('.card');
+    const fin=()=>{change();slideDir=dir;save();
+      if(dir>0&&!RM&&S.phase==='quiz'&&S.steps[S.i].t==='cw'){const pt=$('#part');pt.classList.add('on');setTimeout(()=>{render();scrollTo(0,0)},650);setTimeout(()=>{pt.classList.remove('on');moving=false},1450);return}
+      render();scrollTo(0,0);moving=false};
+    if(RM||!c){fin();return}c.classList.add(dir>0?'to-next':'to-back');setTimeout(fin,190)};go(dir,change)}}
+function bindNav(){const go=goTo;
+  $('#pv').onclick=()=>{if(S.i>0)go(-1,()=>S.i--)};
+  $('#nx').onclick=()=>{const st=S.steps[S.i];if(st.t==='mcq'&&S.ans[st.id]===undefined)return;go(1,()=>{if(S.i<S.steps.length-1)S.i++;else S.phase='check'})}}
+const reach=()=>{const f=S.steps.findIndex(st=>!stepDone(st));return f<0?S.steps.length-1:f};
+function stripHtml(){const mx=reach();return `<div class="strip" id="strip" aria-label="Jump to a question">${S.steps.map((st,i)=>`<button class="${stepDone(st)?'d':''} ${i===S.i?'c':''}" data-i="${i}" ${i>mx?'disabled':''} aria-label="${st.t==='cw'?'Crossword':'Question '+(i+1)}">${st.t==='cw'?'✎':i+1}</button>`).join('')}</div>`}
+function bindStrip(){const b=$('#strip');if(!b)return;b.querySelectorAll('button').forEach(x=>x.onclick=()=>{const j=+x.dataset.i;if(j===S.i||j>reach())return;goTo(j>S.i?1:-1,()=>{S.i=j})})}
+function markStrip(){const b=$('#strip');if(!b)return;const mx=reach();b.querySelectorAll('button').forEach((x,i)=>{x.classList.toggle('d',stepDone(S.steps[i]));x.disabled=i>mx})}
+const slideCls=()=>{const c=slideDir>0?'from-next':slideDir<0?'from-back':'';slideDir=0;return c};
+
+function quiz(){
+  $('#top').hidden=false;const st=S.steps[S.i];
+  if(st.t==='cw'){crossword();return}
+  const q=byId(st.id);
+  app.innerHTML=`<section class="card ${slideCls()}"><div><span class="sec">Part 1 · Multiple choice</span><span class="qn" style="display:inline-block">Question <span class="roll" id="rl"><span>${lastQ&&lastQ!==S.i+1?lastQ:S.i+1}</span></span> of 30</span></div>${stripHtml()}
+  <p class="q">${esc(q.q)}</p><div class="opts stag">${st.o.map((oi,j)=>`<button class="opt ${S.ans[q.id]===oi?'on':''}" data-v="${oi}" style="animation-delay:${.12+j*.07}s"><span class="k">${'ABCD'[j]}</span><span>${esc(q.o[oi])}</span></button>`).join('')}</div>${navHtml()}</section>`;
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{S.ans[q.id]=+b.dataset.v;save();
+    app.querySelectorAll('.opt').forEach(o=>{o.classList.toggle('on',o===b);o.style.animationDelay='0s'});app.querySelector('.opts').classList.remove('stag');replay(b,'pulse');
+    $('#nx').disabled=false;$('#nxe').textContent='';updTop();markStrip()});
+  bindNav();bindStrip();updTop();rollTo(S.i+1);
+}
+let lastQ=0;
+function rollTo(v){const r=$('#rl');if(!r)return;const from=lastQ;lastQ=v;if(RM||!from||from===v){r.firstElementChild.textContent=v;return}
+  const d=v>from?1:-1,old=r.firstElementChild,nw=document.createElement('span');nw.textContent=v;nw.style.transition='none';nw.style.transform=`translateY(${d*100}%)`;r.appendChild(nw);
+  setTimeout(()=>{nw.style.transition='';nw.style.transform='none';old.style.transform=`translateY(${-d*100}%)`;setTimeout(()=>old.remove(),400)},200)}
+
+let act={k:null,w:0};
+function crossword(){
+  let h='';for(let r=0;r<N;r++)for(let c=0;c<N;c++){const k=r+','+c,x=CELLS[k];
+    if(!x){h+='<div class="cx"></div>';continue}
+    const num=CW.find(w=>w.r===r&&w.c===c);
+    h+=`<div class="cc" data-k="${k}">${num?`<span class="nm">${num.n}</span>`:''}<input data-k="${k}" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Row ${r+1} column ${c+1}" value="${esc(S.ans.cw[k]||'')}"></div>`}
+  const list=d=>ORDER.filter(i=>CW[i].d===d).map(i=>`<button class="cl" data-w="${i}"><b>${CW[i].n}</b><span>${esc(CW[i].cl)} (${CW[i].w.length})</span></button>`).join('');
+  app.innerHTML=`<section class="card cwcard ${slideCls()}"><div><span class="sec">Part 2 · Crossword (10 marks)</span><span class="qn">Screen ${S.i+1} of ${S.steps.length}</span></div>${stripHtml()}
+  <p class="hint" style="margin-top:10px">Tap a square and start typing. Tap it again to switch between across and down. 1 mark per word.</p>
+  <div class="clue" id="clue"></div><div class="grid" id="grid">${h}</div>
+  <div class="cls"><div><h3>Across</h3>${list('A')}</div><div><h3>Down</h3>${list('D')}</div></div>${navHtml()}</section>`;
+  const grid=$('#grid');
+  const focusK=k=>{const el=grid.querySelector(`input[data-k="${k}"]`);if(el)el.focus({preventScroll:false})};
+  const setAct=(k,w)=>{act={k,w};paint()};
+  grid.addEventListener('pointerdown',e=>{const inp=e.target.closest('input');if(!inp)return;const k=inp.dataset.k,ws=CELLS[k].ws;
+    if(act.k===k&&ws.length>1){e.preventDefault();setAct(k,ws.find(w=>w!==act.w));focusK(k)}});
+  grid.addEventListener('focusin',e=>{const k=e.target.dataset.k;if(!k)return;const ws=CELLS[k].ws;
+    const keep=ws.includes(act.w)?act.w:(ws.find(w=>CW[w].d===(CW[act.w]||{}).d)??ws[0]);setAct(k,keep)});
+  const step=(k,dir)=>{const cs=wcells(act.w),i=cs.indexOf(k)+dir;return cs[i]};
+  const full=w=>wordOf(S.ans,w).length===CW[w].w.length;
+  grid.addEventListener('input',e=>{const inp=e.target,k=inp.dataset.k;const v=(inp.value.match(/[a-z]/gi)||['']).pop().toUpperCase();inp.value=v;
+    const before=CELLS[k].ws.map(full);
+    if(v)S.ans.cw[k]=v;else delete S.ans.cw[k];save();updTop();paint();markStrip();
+    if(v){replay(inp.parentNode,'pop');
+      CELLS[k].ws.forEach((w,j)=>{if(!before[j]&&full(w))wcells(w).forEach((ck,i)=>{const d=grid.querySelector(`.cc[data-k="${ck}"]`);if(d){d.style.animationDelay=(.15+i*.06)+'s';d.querySelector('input').style.animationDelay=(.15+i*.06)+'s';replay(d,'wave')}})});
+      const nx=step(k,1);if(nx)focusK(nx)}});
+  grid.addEventListener('keydown',e=>{const k=e.target.dataset.k;if(!k)return;const[r,c]=k.split(',').map(Number);
+    if(e.key==='Backspace'&&!e.target.value){const pv=step(k,-1);if(pv){e.preventDefault();delete S.ans.cw[pv];const el=grid.querySelector(`input[data-k="${pv}"]`);el.value='';save();updTop();focusK(pv)}}
+    const mv={ArrowRight:[0,1,'A'],ArrowLeft:[0,-1,'A'],ArrowDown:[1,0,'D'],ArrowUp:[-1,0,'D']}[e.key];
+    if(mv){e.preventDefault();const nk=(r+mv[0])+','+(c+mv[1]);if(CELLS[nk]){const w=CELLS[nk].ws.find(w=>CW[w].d===mv[2]);act.w=w??CELLS[nk].ws[0];focusK(nk)}}});
+  app.querySelectorAll('.cl').forEach(b=>b.onclick=()=>{const w=+b.dataset.w,cs=wcells(w);const k=cs.find(k=>!S.ans.cw[k])||cs[0];act={k,w};focusK(k);paint()});
+  if(act.k===null)act={k:wcells(ORDER[0])[0],w:ORDER[0]};
+  paint();bindNav();bindStrip();updTop();
+}
+function paint(){
+  const grid=$('#grid');if(!grid)return;const on=new Set(wcells(act.w));
+  grid.querySelectorAll('.cc').forEach(d=>{d.classList.toggle('wd',on.has(d.dataset.k));d.classList.toggle('cur',d.dataset.k===act.k)});
+  const x=CW[act.w];$('#clue').innerHTML=`<b>${x.n} ${x.d==='A'?'Across':'Down'}</b><span>${esc(x.cl)} (${x.w.length} letters)</span>`;
+  app.querySelectorAll('.cl').forEach(b=>{const w=+b.dataset.w;b.classList.toggle('act',w===act.w);b.classList.toggle('dn',wordOf(S.ans,w).length===CW[w].w.length)});
+}
+
+function check(){
+  $('#top').hidden=false;updTop();
+  const miss=S.steps.filter(st=>!stepDone(st)).length;
+  app.innerHTML=`<section class="card ${slideCls()}"><h2 style="font-size:32px">Ready to submit?</h2>
+  <p class="hint" style="font-size:16px">${miss?`<b>${miss}</b> screen${miss>1?'s are':' is'} not finished yet (shown in light). Tap a number to go back to it.`:'All done. Check your answers or submit.'}</p>
+  <div class="dots">${S.steps.map((st,i)=>`<button class="dot ${stepDone(st)?'done':''}" data-i="${i}" aria-label="Screen ${i+1}">${st.t==='cw'?'✎':i+1}</button>`).join('')}</div>
+  <p class="note">You cannot change your answers after submitting.</p>
+  <div class="nav"><button class="btn g" id="bk">← Back to questions</button><span class="sp"></span><button class="btn" id="sb">Submit quiz</button></div></section>`;
+  app.querySelectorAll('.dot').forEach(b=>b.onclick=()=>{S.i=+b.dataset.i;S.phase='quiz';save();render();scrollTo(0,0)});
+  $('#bk').onclick=()=>{S.phase='quiz';save();render()};$('#sb').onclick=submit;
+}
+
+let curtainUntil=0;
+async function submit(){
+  const g=grade(S.ans);
+  S.result={name:S.name,score:g.total,secs:{mcq:g.mcq,cw:g.cw},ans:S.ans,at:new Date().toISOString()};
+  S.phase='done';S.showRev=false;saveState='saving';save();
+  if(RM){render();await send();return}
+  const ct=$('#curt');ct.classList.add('on');curtainUntil=performance.now()+1700;
+  const sending=send();
+  setTimeout(()=>{render();scrollTo(0,0)},600);
+  setTimeout(()=>ct.classList.remove('on'),1400);
+  await sending;
+}
+
+async function send(){
+  const R=S.result;saveState='saving';
+  try{await rpc('enzyme_quiz_submit',{p_name:R.name.slice(0,80),p_score:R.score,p_mcq:R.secs.mcq,p_cw:R.secs.cw,p_answers:R.ans});saveState='ok';S.saved=true}
+  catch(e){saveState='fail';S.saved=false}
+  save();if(S.phase==='done')render();
+}
+function ring(score){const r=70,c=2*Math.PI*r,f=score/TOTAL;
+  return `<svg class="ring" viewBox="0 0 170 170" role="img" aria-label="${score} out of 40"><circle cx="85" cy="85" r="${r}" fill="none" stroke="var(--line)" stroke-width="14"/>
+  <circle id="rgc" cx="85" cy="85" r="${r}" fill="none" stroke="${f>=.5?'var(--pri)':'var(--bad)'}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-f)}" transform="rotate(-90 85 85)"/>
+  <text id="rgt" x="85" y="92" text-anchor="middle" font-family="Rubik" font-weight="800" font-size="42" fill="var(--ink)">${score}</text>
+  <text x="85" y="118" text-anchor="middle" font-family="Rubik" font-size="14" fill="var(--mute)">out of 40</text></svg>`}
+const msg=s=>s>=36?'Excellent work':s>=30?'Well done':s>=20?'Not bad, check what you missed':'Go over the lecture again and have another try';
+
+let counted=null,cntT0=0,cntRaf=0;
+function countUp(score){
+  const c=2*Math.PI*70,ms=1300;cancelAnimationFrame(cntRaf);
+  const step=t=>{const rc=$('#rgc'),rt=$('#rgt');if(!rc||!rt)return;
+    const k=Math.max(0,Math.min(1,(t-cntT0)/ms)),e=1-Math.pow(1-k,3),v=score*e;
+    rt.textContent=Math.round(v);rc.setAttribute('stroke-dashoffset',(c*(1-v/TOTAL)).toFixed(1));if(k<1)cntRaf=requestAnimationFrame(step)};
+  step(performance.now());
+}
+function typeMsg(m){
+  const step=()=>{const el=$('#rm');if(!el)return;const n=Math.max(0,Math.floor((performance.now()-cntT0-1000)/35));
+    el.textContent=m.slice(0,n)+(n<m.length?'▍':'');if(n<m.length)requestAnimationFrame(step)};step();
+}
+async function saveCard(R){
+  try{await document.fonts.ready}catch(e){}
+  const S2=1080,c=document.createElement('canvas');c.width=S2;c.height=S2;const x=c.getContext('2d');
+  const g=x.createRadialGradient(540,520,120,540,540,760);g.addColorStop(0,'#f4fbf7');g.addColorStop(.5,'#e3f5ec');g.addColorStop(.75,'#9fd8bf');g.addColorStop(1,'#0b5a45');
+  x.fillStyle=g;x.fillRect(0,0,S2,S2);
+  x.fillStyle='#ffffff';x.shadowColor='rgba(4,52,44,.25)';x.shadowBlur=60;x.shadowOffsetY=20;x.beginPath();x.roundRect(110,110,860,860,56);x.fill();x.shadowColor='transparent';
+  x.textAlign='center';x.fillStyle='#0f6e56';x.font='700 34px Rubik, sans-serif';x.fillText('ENZYME QUIZ',540,200);
+  x.fillStyle='#ef9f27';x.beginPath();x.moveTo(840,150);x.lineTo(900,150);x.lineTo(922,184);x.lineTo(900,218);x.lineTo(840,218);x.closePath();x.fill();
+  const f=R.score/TOTAL;x.lineCap='round';x.lineWidth=34;x.strokeStyle='#d5efe4';x.beginPath();x.arc(540,420,150,0,Math.PI*2);x.stroke();
+  x.strokeStyle=f>=.5?'#0f6e56':'#c0392b';x.beginPath();x.arc(540,420,150,-Math.PI/2,-Math.PI/2+Math.PI*2*f);x.stroke();
+  x.fillStyle='#04342c';x.font='800 120px Rubik, sans-serif';x.fillText(String(R.score),540,455);x.fillStyle='#4a6e63';x.font='30px Rubik, sans-serif';x.fillText('out of 40',540,500);
+  let fs=64;x.font=`800 ${fs}px Rubik, "IBM Plex Sans", sans-serif`;while(x.measureText(R.name).width>760&&fs>30){fs-=2;x.font=`800 ${fs}px Rubik, "IBM Plex Sans", sans-serif`}
+  x.fillStyle='#04342c';x.fillText(R.name,540,660);
+  let ms=36;x.font=`${ms}px "IBM Plex Sans", sans-serif`;while(x.measureText(msg(R.score)).width>760&&ms>22){ms-=2;x.font=`${ms}px "IBM Plex Sans", sans-serif`}x.fillStyle='#4a6e63';x.fillText(msg(R.score),540,718);
+  const bar=(lbl,v,m,y)=>{x.textAlign='left';x.fillStyle='#04342c';x.font='600 30px "IBM Plex Sans", sans-serif';x.fillText(lbl,230,y);x.textAlign='right';x.fillText(v+' / '+m,850,y);
+    x.fillStyle='#d5efe4';x.beginPath();x.roundRect(230,y+18,620,16,8);x.fill();x.fillStyle='#0f6e56';x.beginPath();x.roundRect(230,y+18,Math.max(16,620*v/m),16,8);x.fill()};
+  bar('Multiple choice',R.secs.mcq,30,800);bar('Crossword',R.secs.cw,10,880);
+  const blob=await new Promise(r=>c.toBlob(r,'image/png'));const file=new File([blob],'enzyme-quiz-result.png',{type:'image/png'});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Enzyme Quiz result'});return 'shared'}}catch(e){if(e&&e.name==='AbortError')return 'cancel'}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='enzyme-quiz-result.png';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);return 'saved';
+}
+function done(){
+  const R=S.result;$('#top').hidden=false;drawCurve(R.score/TOTAL,R.score+' / 40');
+  const st=(saveState==='saving'||S.saved||saveState==='ok')?'':'<p class="note bad">Your result has not reached your teacher yet. Check your internet connection and tap “Try again”. You can also tap “Copy result” and send it to your teacher.</p><button class="btn g" id="rt" style="margin-top:8px">Try again</button>';
+  const nb=40-R.score;
+  app.innerHTML=`<section class="card"><div class="res">${ring(R.score)}<div>
+  <h2 style="font-size:clamp(26px,4vw,34px)" id="rn"></h2><p style="margin:6px 0 14px;color:var(--mute);min-height:1.6em" id="rm">${msg(R.score)}</p>
+  <div class="bars"><div class="bar"><span>Multiple choice</span><b>${R.secs.mcq} / 30</b><i><span style="width:${R.secs.mcq/30*100}%"></span></i></div>
+  <div class="bar"><span>Crossword</span><b>${R.secs.cw} / 10</b><i><span style="width:${R.secs.cw/10*100}%"></span></i></div></div></div></div>
+  ${st}<div class="row" style="margin-top:16px"><button class="btn" id="sh">${S.showRev?'Hide my answers':'Show my answers'}</button><button class="btn g" id="sv">Save image</button><button class="btn g" id="cp">Copy result</button>
+  <button class="btn g" id="nw">Retake the quiz</button></div><p class="note" id="cpm"></p></section><div id="rev"></div>`;
+  $('#rn').textContent=R.name;
+  if(counted!==R.at){counted=R.at;cntT0=Math.max(performance.now(),curtainUntil)}
+  if(!RM&&performance.now()-cntT0<1300)countUp(R.score);
+  if(!RM&&performance.now()-cntT0<1000+msg(R.score).length*35)typeMsg(msg(R.score));
+  $('#sv').onclick=async()=>{const b=$('#sv');b.disabled=true;b.textContent='Preparing…';let r='';try{r=await saveCard(R)}catch(e){r='fail'}
+    b.disabled=false;b.textContent='Save image';$('#cpm').textContent=r==='fail'?'Could not create the image.':r==='saved'?'Image saved ✓':''};
+  const rt=$('#rt');if(rt)rt.onclick=()=>{rt.disabled=true;rt.textContent='Sending…';send()};
+  $('#sh').onclick=()=>{S.showRev=!S.showRev;rf=nb?'bad':'all';save();done();if(S.showRev)$('#rev').scrollIntoView({behavior:'smooth'})};
+  $('#cp').onclick=async()=>{const t=`Enzyme Quiz\nName: ${R.name}\nScore: ${R.score} / 40\nMultiple choice ${R.secs.mcq}/30 · Crossword ${R.secs.cw}/10\n${new Date(R.at).toLocaleString('en-GB')}`;
+    try{await navigator.clipboard.writeText(t);$('#cpm').textContent='Copied ✓'}catch(e){$('#cpm').textContent=t}};
+  const nw=$('#nw');nw.onclick=()=>{if(nw.dataset.arm){const nm=S.name;clear();S=fresh();S.name=nm;saveState='';act={k:null,w:0};rf='all';render();scrollTo(0,0)}else{nw.dataset.arm=1;nw.textContent='Tap again to start over'}};
+  if(S.showRev)review($('#rev'),R.ans);
+}
+
+let rf='all';
+function review(box,ans){
+  const A=ans||{},items=[];
+  MCQ.forEach((q,i)=>items.push({t:'mcq',i,q,ok:A[q.id]===0,v:A[q.id]}));
+  CW.forEach((x,i)=>items.push({t:'cw',i,x,mine:wordOf(A,i),ok:wordOf(A,i)===x.w}));
+  const nb=items.filter(x=>!x.ok).length;
+  const one=it=>{
+    if(it.t==='mcq'){const q=it.q;return `<div class="rv ${it.ok?'':'x'}"><div class="rh"><span>Question ${it.i+1}</span><span class="s">${it.ok?'✓ Correct':'✗ Incorrect'}</span></div>
+      <p class="q">${esc(q.q)}</p>${q.o.map((o,j)=>{const mine=it.v===j,right=j===0;
+        return `<div class="ro ${right?'ok':mine?'bad':''}"><i>${'ABCD'[j]}</i><span>${esc(o)}</span>${mine&&right?'<span class="tg">Your answer</span>':right?'<span class="tg">Correct answer</span>':mine?'<span class="tg">Your answer</span>':''}</div>`}).join('')}
+      ${it.v===undefined?'<p class="note bad">You did not answer this question.</p>':''}
+      ${it.ok?'':`<div class="ex"><b>Explanation</b><p>${esc(q.e)}</p></div>`}</div>`}
+    const x=it.x,m=it.mine.padEnd(x.w.length,'_');
+    return `<div class="rv ${it.ok?'':'x'}"><div class="rh"><span>Crossword · ${x.n} ${x.d==='A'?'Across':'Down'}</span><span class="s">${it.ok?'✓ Correct':'✗ Incorrect'}</span></div>
+      <p class="q">${esc(x.cl)}</p><div class="ro ${it.ok?'ok':'bad'}"><span class="word">${esc(it.mine?m:'Empty')}</span><span class="tg">Your answer</span></div>
+      ${it.ok?'':`<div class="ro ok"><span class="word">${x.w}</span><span class="tg">Correct answer</span></div><div class="ex"><b>Explanation</b><p>${esc(x.w[0]+x.w.slice(1).toLowerCase())}: ${esc(x.cl)}.</p></div>`}</div>`};
+  const draw=()=>{const list=items.filter(x=>rf==='all'||(rf==='bad'?!x.ok:x.ok));
+    box.innerHTML=`<section class="card"><h2 style="font-size:28px">Answer review</h2>
+    <div class="filt"><button data-f="all" class="${rf==='all'?'on':''}">All (40)</button><button data-f="bad" class="${rf==='bad'?'on':''}">Incorrect (${nb})</button><button data-f="ok" class="${rf==='ok'?'on':''}">Correct (${40-nb})</button></div>
+    ${list.map(one).join('')||'<p class="hint">Nothing here.</p>'}</section>`;
+    box.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{rf=b.dataset.f;draw()})};
+  draw();
+}
+
+let rows=[],openId=null,adminOk=false,loadErr='',upd='';
+async function loadRows(){
+  try{const d=await rpc('enzyme_quiz_list',{p_pass:adminKey});rows=(d||[]).map(x=>({id:x.id,d:x})).sort((a,b)=>b.d.score-a.d.score);adminOk=true;loadErr='';upd=new Date().toLocaleTimeString('en-GB',{timeStyle:'short'});
+    try{sessionStorage.setItem('eq-admin',adminKey)}catch(e){}}
+  catch(e){adminOk=false;loadErr=e.message==='denied'?'That passcode is not correct':'Could not reach the results. Check your connection and try again.'}
+  dash();
+}
+function dash(){
+  $('#top').hidden=true;
+  if(!adminOk){app.innerHTML=`<section class="card"><h2 style="font-size:32px">Teacher results</h2><p class="hint">Enter the admin passcode to see student results.</p>
+    <form id="af" novalidate><input class="name" id="ak" autocomplete="off" placeholder="Admin passcode"><div class="err" id="aer">${loadErr}</div><button class="btn" style="width:100%">Open results</button></form></section>`;
+    $('#af').onsubmit=e=>{e.preventDefault();const v=$('#ak').value.trim();if(!v){$('#aer').textContent='Enter the passcode first';return}adminKey=v;loadRows()};return}
+  const n=rows.length,avg=n?(rows.reduce((s,r)=>s+(+r.d.score||0),0)/n).toFixed(1):'–',top=n?Math.max(...rows.map(r=>+r.d.score||0)):'–';
+  app.innerHTML=`<section class="card"><div class="row"><h2 style="font-size:32px">Student results</h2><span class="sp"></span><button class="btn g" id="rf">Refresh</button></div>
+  <p class="hint">Last updated ${esc(upd)}</p>
+  <div class="stats"><div class="stat"><b>${n}</b><span>Submitted</span></div><div class="stat"><b>${avg}</b><span>Average</span></div><div class="stat"><b>${top}</b><span>Highest</span></div></div>
+  ${n?`<table><thead><tr><th>Name</th><th>Submitted</th><th style="text-align:right">Score</th></tr></thead><tbody>
+  ${rows.map(r=>`<tr class="cl2" data-id="${esc(r.id)}" tabindex="0"><td>${esc(r.d.name)}</td><td style="color:var(--mute);font-size:13px">${esc(r.d.created_at?new Date(r.d.created_at).toLocaleString('en-GB',{dateStyle:'short',timeStyle:'short'}):'')}</td><td class="n">${esc(r.d.score)} / 40</td></tr>`).join('')}</tbody></table>`:'<p class="hint">No student has submitted yet. Share the link and results will appear here.</p>'}
+  </section><div id="one"></div>`;
+  $('#rf').onclick=loadRows;
+  app.querySelectorAll('tr.cl2').forEach(tr=>{const go=()=>{openId=tr.dataset.id;showOne()};tr.onclick=go;tr.onkeydown=e=>{if(e.key==='Enter')go()}});
+  if(openId)showOne();
+}
+function showOne(){
+  const r=rows.find(x=>x.id===openId),box=$('#one');if(!r||!box)return;
+  box.innerHTML=`<section class="card"><div class="row"><h3 style="font-size:24px" id="onm"></h3><span class="sp"></span><b style="font:700 22px Rubik">${esc(r.d.score)} / 40</b><button class="del" id="dl">Delete attempt</button></div>
+  <p class="hint">Deletes this attempt from the results.</p></section><div id="onr"></div>`;
+  $('#onm').textContent=r.d.name||'';
+  $('#dl').onclick=async e=>{const b=e.currentTarget;if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Confirm delete';return}
+    b.disabled=true;try{await rpc('enzyme_quiz_delete',{p_pass:adminKey,p_id:r.id});openId=null;loadRows()}catch(err){b.textContent='Could not delete';b.disabled=false}};
+  rf='all';review($('#onr'),r.d.answers);$('#one').scrollIntoView({behavior:'smooth'});
+}
+
+function render(){
+  if(ADMIN)return dash();
+  if(S.phase==='quiz')return quiz();
+  if(S.phase==='check')return check();
+  if(S.phase==='done')return done();
+  intro();
+}
+render();
+
+if(ADMIN){if(adminKey)loadRows()}
+else if(S.phase==='done'&&S.result&&!S.saved)send();
+}
+</script>
+</body>
+</html>

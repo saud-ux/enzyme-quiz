@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    { "source": "/e/a9ukyanb", "destination": "/quiz-jdsfv366xpm9.html" },
+    { "source": "/e/a9ukyanb/", "destination": "/quiz-jdsfv366xpm9.html" },
+    { "source": "/admin", "destination": "/quiz-jdsfv366xpm9.html" },
+    { "source": "/admin/", "destination": "/quiz-jdsfv366xpm9.html" }
+  ]
+}
