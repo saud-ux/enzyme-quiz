@@ -416,24 +416,19 @@ async function saveCard(R){
 }
 function done(){
   const R=S.result;
-  const st=(saveState==='saving'||S.saved||saveState==='ok')?'':'<p class="note bad">Your result has not reached your teacher yet. Check your internet connection and tap “Try again”. You can also tap “Copy result” and send it to your teacher.</p><button class="btn g" id="rt" style="margin-top:8px">Try again</button>';
+  const st=(saveState==='saving'||S.saved||saveState==='ok')?'':'<p class="note bad">Your result has not reached your teacher yet. Check your internet connection and tap “Try again”.</p><button class="btn g" id="rt" style="margin-top:8px">Try again</button>';
   const nb=40-R.score;
   app.innerHTML=`<section class="card"><div class="res">${ring(R.score)}<div>
   <h2 style="font-size:clamp(26px,4vw,34px)" id="rn"></h2><p style="margin:6px 0 14px;color:var(--mute);min-height:1.6em" id="rm">${msg(R.score)}</p>
   <div class="bars"><div class="bar"><span>Multiple choice</span><b>${R.secs.mcq} / 30</b><i><span style="width:${R.secs.mcq/30*100}%"></span></i></div>
   <div class="bar"><span>Crossword</span><b>${R.secs.cw} / 10</b><i><span style="width:${R.secs.cw/10*100}%"></span></i></div></div></div></div>
-  ${st}<div class="row" style="margin-top:16px"><button class="btn" id="sh">${S.showRev?'Hide my answers':'Show my answers'}</button><button class="btn g" id="sv">Save image</button><button class="btn g" id="cp">Copy result</button>
-  <button class="btn g" id="nw">Retake the quiz</button></div><p class="note" id="cpm"></p></section><div id="rev"></div>`;
+  ${st}<div class="row" style="margin-top:16px"><button class="btn" id="sh">${S.showRev?'Hide my answers':'Show my answers'}</button><button class="btn g" id="nw">Retake the quiz</button></div></section><div id="rev"></div>`;
   $('#rn').textContent=R.name;
   if(counted!==R.at){counted=R.at;cntT0=Math.max(performance.now(),curtainUntil)}
   if(!RM&&performance.now()-cntT0<1300)countUp(R.score);
   if(!RM&&performance.now()-cntT0<1000+msg(R.score).length*35)typeMsg(msg(R.score));
-  $('#sv').onclick=async()=>{const b=$('#sv');b.disabled=true;b.textContent='Preparing…';let r='';try{r=await saveCard(R)}catch(e){r='fail'}
-    b.disabled=false;b.textContent='Save image';$('#cpm').textContent=r==='fail'?'Could not create the image.':r==='saved'?'Image saved ✓':''};
   const rt=$('#rt');if(rt)rt.onclick=()=>{rt.disabled=true;rt.textContent='Sending…';send()};
   $('#sh').onclick=()=>{S.showRev=!S.showRev;rf=nb?'bad':'all';save();done();if(S.showRev)$('#rev').scrollIntoView({behavior:'smooth'})};
-  $('#cp').onclick=async()=>{const t=`Enzyme Quiz\nName: ${R.name}\nScore: ${R.score} / 40\nMultiple choice ${R.secs.mcq}/30 · Crossword ${R.secs.cw}/10\n${new Date(R.at).toLocaleString('en-GB')}`;
-    try{await navigator.clipboard.writeText(t);$('#cpm').textContent='Copied ✓'}catch(e){$('#cpm').textContent=t}};
   const nw=$('#nw');nw.onclick=()=>{if(nw.dataset.arm){const nm=S.name;clear();S=fresh();S.name=nm;saveState='';act={k:null,w:0};rf='all';render();scrollTo(0,0)}else{nw.dataset.arm=1;nw.textContent='Tap again to start over'}};
   if(S.showRev)review($('#rev'),R.ans);
 }
