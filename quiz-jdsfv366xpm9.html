@@ -13,6 +13,7 @@
 --g1:light-dark(#f4fbf7,#10241d);--g2:light-dark(#eaf7f0,#0d1f19);--g3:light-dark(#bfe6d3,#0b2a20);--g4:light-dark(#3fa37f,#0a3b2c);--g5:light-dark(#0b5a45,#04261c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+html,body{overscroll-behavior:none}
 body{margin:0;color:var(--ink);font:16px/1.6 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh;background:var(--g5)}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse 90% 80% at 50% 45%,var(--g1) 0%,var(--g2) 45%,var(--g3) 66%,var(--g4) 84%,var(--g5) 100%)}
 h1,h2,h3{font-family:Rubik,sans-serif;line-height:1.15;margin:0;text-wrap:balance}
@@ -68,6 +69,18 @@ header.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--ca
 .hero svg{width:100%;height:auto}
 .hero h1{font-size:clamp(34px,6vw,50px);font-weight:800}
 .hero p{color:var(--mute);margin:10px 0 0}
+body.fit{height:100dvh;overflow:hidden}
+body.fit .wrap{height:100dvh;display:flex;flex-direction:column;justify-content:center;padding-bottom:0}
+body.fit .card{margin:0}
+@media(max-width:600px){
+body.fit .card{padding:18px 18px 16px}
+body.fit .hero{gap:8px}
+body.fit .hero svg{max-height:min(24dvh,190px);width:auto;max-width:100%}
+body.fit .hero h1{font-size:clamp(30px,9vw,40px);margin-top:8px!important}
+body.fit .hero p{margin-top:6px;font-size:15px}
+body.fit .chips{margin:10px 0;gap:6px}body.fit .chip{font-size:13px;padding:3px 10px}
+body.fit label.f{margin:4px 0}body.fit .err{min-height:16px}
+body.fit .note{margin-top:8px;font-size:13px}}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
 .chip{background:var(--pri2);color:var(--pri);border-radius:99px;padding:4px 12px;font-size:14px;font-weight:600}
 label.f{display:block;font-weight:600;margin:6px 0}
@@ -260,6 +273,7 @@ const ENZ=`<svg viewBox="0 0 320 250" role="img" aria-label="An enzyme with a su
 <text x="196" y="26" fill="var(--sub)" font-family="Rubik" font-weight="700" font-size="15">Substrate</text></svg>`;
 
 function intro(){
+  document.body.classList.add('fit');
   $('#top').hidden=true;
   app.innerHTML=`<section class="card"><div class="hero"><div>
     <span class="sec">Enzyme Categories and Properties</span>
@@ -271,6 +285,7 @@ function intro(){
     <div class="err" id="er"></div>
     <button class="btn" style="width:100%">Start the quiz</button></form>
     <p class="note">You'll see your score and answers when you finish.</p></div>${ENZ}</div></section>`;
+  requestAnimationFrame(()=>{const c=app.querySelector('.card');if(c&&c.getBoundingClientRect().height>innerHeight-8)document.body.classList.remove('fit')});
   const nm=$('#nm'),tk=$('#tk');const chk=()=>{const ok=nm.value.trim().length>=3;nm.classList.toggle('okk',ok);tk.classList.toggle('on',ok)};
   nm.value=S.name||'';chk();nm.oninput=()=>{$('#er').textContent='';chk()};
   $('#f').onsubmit=e=>{e.preventDefault();const v=nm.value.trim().replace(/\s+/g,' ');
@@ -506,6 +521,7 @@ function showOne(){
 }
 
 function render(){
+  document.body.classList.remove('fit');
   if(ADMIN)return dash();
   if(S.phase==='quiz')return quiz();
   if(S.phase==='check')return check();
