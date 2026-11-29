@@ -432,9 +432,9 @@ function done(){
   const R=S.result;
   const st=(saveState==='saving'||S.saved||saveState==='ok')?'':'<p class="note bad">Your result has not reached your teacher yet. Check your internet connection and tap “Try again”.</p><button class="btn g" id="rt" style="margin-top:8px">Try again</button>';
   const nb=40-R.score;
-  const wr=40-R.score,dt=new Date(R.at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+  const wr=40-R.score;
   app.innerHTML=`<section class="card ra${R.score<20?' low':''}">${ring(R.score)}
-  <h2 id="rn"></h2><div class="dt">${dt}</div><p class="rm" id="rm">${msg(R.score)}</p>
+  <h2 id="rn"></h2>
   <div class="chips"><div class="chip ok"><b>${R.score}</b>Correct</div><div class="chip no"><b>${wr}</b>Wrong</div></div>
   <div class="bars"><div class="bar"><span>Multiple choice</span><b>${R.secs.mcq} / 30</b><i><span data-w="${R.secs.mcq/30*100}"></span></i></div>
   <div class="bar"><span>Crossword</span><b>${R.secs.cw} / 10</b><i><span data-w="${R.secs.cw/10*100}"></span></i></div></div>
@@ -444,7 +444,6 @@ function done(){
   $('#rn').textContent=R.name;
   if(counted!==R.at){counted=R.at;cntT0=Math.max(performance.now(),curtainUntil)}
   if(!RM&&performance.now()-cntT0<1300)countUp(R.score);
-  if(!RM&&performance.now()-cntT0<1000+msg(R.score).length*35)typeMsg(msg(R.score));
   const rt=$('#rt');if(rt)rt.onclick=()=>{rt.disabled=true;rt.textContent='Sending…';send()};
   $('#sh').onclick=()=>{S.showRev=!S.showRev;rf=nb?'bad':'all';save();done();if(S.showRev)$('#rev').scrollIntoView({behavior:'smooth'})};
   const nw=$('#nw');nw.onclick=()=>{if(nw.dataset.arm){const nm=S.name;clear();S=fresh();S.name=nm;saveState='';act={k:null,w:0};rf='all';render();scrollTo(0,0)}else{nw.dataset.arm=1;nw.textContent='Tap again to start over'}};
