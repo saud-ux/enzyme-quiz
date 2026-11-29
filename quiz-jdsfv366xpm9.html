@@ -172,7 +172,7 @@ tr.cl2{cursor:pointer}@media(hover:hover){tr.cl2:hover td{background:var(--pri2)
 </head>
 <body>
 <main class="wrap" id="app"></main>
-<div class="curt" id="curt" aria-hidden="true"><div style="text-align:center"><i></i><b>Marking your answers…</b></div></div>
+<div class="curt" id="curt" aria-hidden="true"><div style="text-align:center"><i></i><b>Checking...</b></div></div>
 <div class="part" id="part" aria-hidden="true"><div><b>Part 2</b><span>10 word crossword</span></div></div>
 
 <script>
@@ -270,12 +270,12 @@ function intro(){
   app.innerHTML=`<section class="card"><div class="hero"><div>
     <span class="sec">Enzyme Categories and Properties</span>
     <h1 style="margin-top:12px">Enzyme Quiz</h1>
-    <p>Covers enzyme classes, their properties, and what affects reaction velocity.</p>
+    <p>Based on Dr. Amany Almars' lecture: enzyme classes, properties and reaction velocity.</p>
     <div class="chips"><span class="chip">40 marks</span><span class="chip">30 multiple choice</span><span class="chip">10 word crossword</span><span class="chip">No timer</span></div>
-    <form id="f" novalidate><label class="f" for="nm">Enter your full name</label>
+    <form id="f" novalidate><label class="f" for="nm">Your name</label>
     <div class="namew"><input class="name" id="nm" autocomplete="name" maxlength="60"><span class="tick" id="tk" aria-hidden="true">✓</span></div>
     <div class="err" id="er"></div>
-    <button class="btn" style="width:100%">Start the quiz</button></form>
+    <button class="btn" style="width:100%">Let's start</button></form>
     </div>${ENZ}</div></section>`;
   requestAnimationFrame(()=>{const c=app.querySelector('.card');if(c&&c.getBoundingClientRect().height>innerHeight-8)document.body.classList.remove('fit')});
   const nm=$('#nm'),tk=$('#tk');const chk=()=>{const ok=nm.value.trim().length>=3;nm.classList.toggle('okk',ok);tk.classList.toggle('on',ok)};
@@ -286,8 +286,8 @@ function intro(){
 }
 
 function navHtml(){const last=S.i===S.steps.length-1,st=S.steps[S.i],lock=st.t==='mcq'&&S.ans[st.id]===undefined;
-  return `<div class="nav"><button class="btn g" id="pv" ${S.i===0?'disabled':''}>← Back</button><span class="sp"></span><button class="btn" id="nx" ${lock?'disabled':''}>${last?'Review and submit':'Next →'}</button></div>
-  <p class="hint" id="nxe" style="text-align:right;min-height:20px;margin-top:8px">${lock?'Pick an answer first':''}</p>`}
+  return `<div class="nav"><button class="btn g" id="pv" ${S.i===0?'disabled':''}>← Back</button><span class="sp"></span><button class="btn" id="nx" ${lock?'disabled':''}>${last?'Finish':'Next →'}</button></div>
+  <p class="hint" id="nxe" style="text-align:right;min-height:20px;margin-top:8px">${lock?'Choose an answer to continue':''}</p>`}
 let slideDir=0,moving=false,keepCard=false;
 function goTo(dir,change){{const go=(dir,change)=>{if(moving)return;moving=true;document.activeElement&&document.activeElement.blur();const c=app.querySelector('.qb')||app.querySelector('.card');keepCard=!!app.querySelector('.qb');
     const fin=()=>{change();slideDir=dir;save();
@@ -371,7 +371,7 @@ function paint(){
 function check(){
   
   const miss=S.steps.filter(st=>!stepDone(st)).length;
-  app.innerHTML=`<section class="card ${slideCls()}"><h2 style="font-size:32px">Ready to submit?</h2>
+  app.innerHTML=`<section class="card ${slideCls()}"><h2 style="font-size:32px">Done?</h2>
   <p class="hint" style="font-size:16px">${miss?`<b>${miss}</b> screen${miss>1?'s are':' is'} not finished yet (shown in light). Tap a number to go back to it.`:'All done. Check your answers or submit.'}</p>
   <div class="dots">${S.steps.map((st,i)=>`<button class="dot ${stepDone(st)?'done':''}" data-i="${i}" aria-label="Screen ${i+1}">${st.t==='cw'?'✎':i+1}</button>`).join('')}</div>
 
@@ -404,7 +404,7 @@ function ring(score){const r=70,c=2*Math.PI*r,f=score/TOTAL;
   <circle id="rgc" cx="85" cy="85" r="${r}" fill="none" stroke="${f>=.5?'var(--pri)':'var(--bad)'}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-f)}" transform="rotate(-90 85 85)"/>
   <text id="rgt" x="85" y="92" text-anchor="middle" font-family="Rubik" font-weight="800" font-size="42" fill="var(--ink)">${score}</text>
   <text x="85" y="118" text-anchor="middle" font-family="Rubik" font-size="14" fill="var(--mute)">out of 40</text></svg>`}
-const msg=s=>s>=36?'Excellent work':s>=30?'Well done':s>=20?'Not bad, check what you missed':'';
+const msg=s=>s>=36?'You\'ve got this lecture down':s>=30?'Good job, just a few to review':s>=20?'Go over the slides again and retry':'';
 
 let counted=null,cntT0=0,cntRaf=0;
 function countUp(score){
@@ -449,7 +449,7 @@ function done(){
   <div class="chips"><div class="chip ok"><b>${R.score}</b>Correct</div><div class="chip no"><b>${wr}</b>Wrong</div></div>
   <div class="bars"><div class="bar"><span>Multiple choice</span><b>${R.secs.mcq} / 30</b><i><span data-w="${R.secs.mcq/30*100}"></span></i></div>
   <div class="bar"><span>Crossword</span><b>${R.secs.cw} / 10</b><i><span data-w="${R.secs.cw/10*100}"></span></i></div></div>
-  ${st}<div class="acts"><button class="btn" id="sh">${S.showRev?'Hide my answers':'Show my answers'}</button><button class="btn g" id="nw">Retake the quiz</button></div></section><div id="rev"></div>`;
+  ${st}<div class="acts"><button class="btn" id="sh">${S.showRev?'Hide mistakes':'See my mistakes'}</button><button class="btn g" id="nw">Try again</button></div></section><div id="rev"></div>`;
   const fill=()=>app.querySelectorAll('.ra .bar i span').forEach(x=>x.style.width=x.dataset.w+'%');
   if(RM)fill();else requestAnimationFrame(()=>requestAnimationFrame(fill));
   $('#rn').textContent=R.name;
