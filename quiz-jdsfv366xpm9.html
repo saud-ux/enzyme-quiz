@@ -496,8 +496,11 @@ function dash(){
   <div class="stats"><div class="stat"><b>${n}</b><span>Submitted</span></div><div class="stat"><b>${avg}</b><span>Average</span></div><div class="stat"><b>${top}</b><span>Highest</span></div></div>
   ${n?`<table><thead><tr><th>Name</th><th>Submitted</th><th style="text-align:right">Score</th></tr></thead><tbody>
   ${rows.map(r=>`<tr class="cl2" data-id="${esc(r.id)}" tabindex="0"><td>${esc(r.d.name)}</td><td style="color:var(--mute);font-size:13px">${esc(r.d.created_at?new Date(r.d.created_at).toLocaleString('en-GB',{dateStyle:'short',timeStyle:'short'}):'')}</td><td class="n">${esc(r.d.score)} / 40</td></tr>`).join('')}</tbody></table>`:'<p class="hint">No student has submitted yet. Share the link and results will appear here.</p>'}
+  ${n?'<div style="margin-top:16px"><button class="del" id="da">Delete all results</button></div>':''}
   </section><div id="one"></div>`;
   $('#rf').onclick=loadRows;
+  const da=$('#da');if(da)da.onclick=async()=>{if(!da.classList.contains('arm')){da.classList.add('arm');da.textContent='Tap again to delete all '+n;return}
+    da.disabled=true;let k=0;for(const r of rows){da.textContent='Deleting '+(++k)+' of '+n+'…';try{await rpc('enzyme_quiz_delete',{p_pass:adminKey,p_id:r.id})}catch(e){}}openId=null;loadRows()};
   app.querySelectorAll('tr.cl2').forEach(tr=>{const go=()=>{openId=tr.dataset.id;showOne()};tr.onclick=go;tr.onkeydown=e=>{if(e.key==='Enter')go()}});
   if(openId)showOne();
 }
