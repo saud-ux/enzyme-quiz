@@ -280,7 +280,7 @@ function intro(){
   const nm=$('#nm'),tk=$('#tk');const chk=()=>{const ok=nm.value.trim().length>=3;nm.classList.toggle('okk',ok);tk.classList.toggle('on',ok)};
   nm.value=S.name||'';chk();nm.oninput=()=>{$('#er').textContent='';chk()};
   $('#f').onsubmit=e=>{e.preventDefault();const v=nm.value.trim().replace(/\s+/g,' ');
-    if(v.length<3){$('#er').textContent='Write your name (3+ letters)';nm.focus();return}
+    if(v.length<3){nm.focus();return}
     S={phase:'quiz',name:v,steps:[...shuf(MCQ).map(q=>({t:'mcq',id:q.id,o:shuf([0,1,2,3])})),{t:'cw'}],i:0,ans:{cw:{}},result:null};save();slideDir=1;lastQ=0;render()};
 }
 
